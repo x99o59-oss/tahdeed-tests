@@ -800,29 +800,164 @@ body.dark-mode #adminPage .admin-field-label{color:#e2e9f5}
  #adminPage .admin-toolbar{gap:8px}
  #adminPage .admin-toolbar>button{max-width:104px;white-space:normal;line-height:1.35}
 }
+</style>
+<style>
+/* واجهة الصفحة الرئيسية الجديدة */
+#bar{position:relative;width:min(94%,1320px);max-width:1320px;min-height:72px;margin:16px auto 0;padding:10px 18px;gap:14px;border:1px solid #ffffff17;border-radius:22px;background:#101d3b;box-shadow:0 12px 30px #101d3b18;justify-content:flex-start}
+#bar .brand{display:inline-flex;align-items:center;justify-content:flex-start;gap:9px;min-width:0;margin:0;color:#f0c875;font-size:25px;font-weight:800;white-space:nowrap}
+#bar .brand svg{width:38px;height:38px;flex:none}
+#bar .site-nav{display:flex;align-items:center;gap:4px}
+#bar .site-nav button{min-height:42px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#f7f8fb;font-size:15px;font-weight:600;white-space:nowrap}
+#bar .site-nav button:hover{background:#ffffff12}
+#bar .site-nav button.active{border-radius:12px;border:0;border-bottom:2px solid #f0c875;background:#ffffff0b;color:#fff}
+#bar .header-actions{display:flex;align-items:center;gap:8px;margin-right:auto}
+#bar .header-actions .staff{min-height:42px;padding:0 16px;border:1px solid #d9b66e;border-radius:12px;background:#18294a;color:#fff;font-size:14px}
+#bar #darkModeBtn{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border:1px solid #ffffff28;background:#ffffff0d;color:#fff;border-radius:12px}
+#bar #darkModeBtn:after{width:22px;height:22px;box-shadow:-6px 5px #fff;transform:translate(3px,-3px)}
+#bar #bell{position:relative;inset:auto;width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border:1px solid #ffffff28;border-radius:12px;background:#ffffff0d;color:#f0c875}
+#bar #bell svg{width:22px;height:24px;stroke:currentColor}
+#unread{top:-4px;right:-4px}
+#homePage{width:min(94%,1320px);max-width:1320px;margin:26px auto 36px;padding:0}
+#intro{position:relative;isolation:isolate;overflow:hidden;min-height:350px;padding:62px 24px 52px;border:1px solid #ffffff12;border-radius:30px;background:radial-gradient(circle at 50% 5%,#ffffff0d 0 2px,transparent 3px),linear-gradient(125deg,#0c1834,#1b3157 63%,#122344);box-shadow:0 18px 40px #101d3b20;text-align:center}
+#intro:before,#intro:after{z-index:0;pointer-events:none}
+#intro .hero-eyebrow{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;padding:7px 15px;margin:0 auto 13px;border:1px solid #f0c8754a;border-radius:999px;background:#f0c87512;color:#f4d88c;font-size:14px;font-weight:700}
+#intro h1{position:relative;z-index:2;margin:0;color:#fff;font-size:clamp(34px,5.2vw,54px);font-weight:800;line-height:1.35;letter-spacing:-.02em}
+#intro p{position:relative;z-index:2;margin:13px auto 24px;color:#e4e9f3;font-size:clamp(17px,2vw,21px);line-height:1.7}
+#intro .hero-cta{position:relative;z-index:2;min-height:54px;padding:0 29px;margin:0;border:1px solid #f5d887;border-radius:14px;background:linear-gradient(135deg,#f4d277,#e5ad3c);box-shadow:0 8px 20px #0003;color:#111d37;font-size:17px;font-weight:800}
+#intro .hero-cta:hover{box-shadow:0 11px 24px #0004}
+.hero-illustration{position:absolute;z-index:1;pointer-events:none;opacity:.9}
+.hero-books{bottom:-15px;left:-15px;width:min(30%,330px)}
+.hero-books svg{display:block;width:100%;height:auto;filter:drop-shadow(0 13px 12px #0003)}
+.hero-science{top:18px;right:20px;width:min(21%,210px);opacity:.54}
+.hero-science svg{display:block;width:100%;height:auto}
+#homePage .home-section{margin:34px 0 0}
+.section-heading{margin:0 0 19px;text-align:center}
+.section-heading h2{margin:0;color:var(--ink);font-size:clamp(24px,3vw,30px);font-weight:800;line-height:1.5}
+.section-heading .section-note{margin:3px 0 0;color:var(--sub);font-size:16px;line-height:1.75}
+#homePage #tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:0}
+#tiles button.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:174px;padding:20px 12px;border:1px solid #e2e6ee;border-radius:18px;background:var(--paper);box-shadow:0 6px 18px #101d3b0b;color:var(--ink);font-size:19px;font-weight:800;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#tiles button.tile:hover{transform:translateY(-4px);border-color:#d8b45d;box-shadow:0 12px 24px #101d3b16}
+#tiles button.tile:before{display:none}
+#tiles button.tile .symbol{order:-1;display:grid;place-items:center;width:74px;height:74px;flex:none;border:1px solid #e9edf4;border-radius:22px;background:var(--wash);font-size:39px}
+#tiles button.tile:nth-child(1) .symbol{background:#e9effb}
+#tiles button.tile:nth-child(2) .symbol{background:#fff3d7}
+#tiles button.tile:nth-child(3) .symbol{background:#f0eaff}
+#tiles button.tile:nth-child(4) .symbol{background:#e2f6ea}
+#tiles button.tile:nth-child(5) .symbol{background:#ffe8eb}
+#homePage .updates-section{margin-top:39px}
+#updates{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow:visible;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#updates button.news{display:flex;align-items:center;gap:15px;width:100%;min-height:76px;padding:12px 15px;border:1px solid #e3e7ef;border-radius:15px;background:var(--paper);box-shadow:0 4px 12px #101d3b08;color:var(--ink);font-size:16px;text-align:right;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+#updates button.news:hover{transform:translateY(-2px);border-color:#dbc06f;background:var(--paper);box-shadow:0 8px 18px #101d3b12}
+#updates .doc{width:48px;border-radius:13px;background:#eaf6ee;color:#23834a}
+#updates .summary{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+#updates .update-category{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:#f8edcf;color:#795e20;font-size:12px;font-weight:700}
+#updates .summary strong{display:block;max-width:100%;overflow:hidden;color:var(--ink);font-size:16px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+#updates .summary small{max-width:100%;color:var(--sub);font-size:14px;line-height:1.5}
+#updates .news time{flex:none;margin-right:auto;color:var(--sub);font-size:13px;white-space:nowrap}
+#updates .news:after{display:none}
+#homePage:has(#intro.hidden) .home-section{display:none}
+.site-footer{width:min(94%,1320px);max-width:1320px;margin:0 auto!important;padding:18px 0 25px!important}
+body.dark-mode #tiles button.tile,body.dark-mode #updates button.news{border-color:#334563;background:var(--paper);box-shadow:0 5px 16px #0002}
+body.dark-mode #tiles button.tile:hover,body.dark-mode #updates button.news:hover{border-color:#c4a14f}
+body.dark-mode #updates .summary strong{color:var(--ink)}
+body.dark-mode #updates .update-category{background:#41371f;color:#f2d785}
+@media(max-width:980px){
+ #bar{gap:8px;padding-inline:13px}
+ #bar .site-nav button{padding-inline:10px;font-size:14px}
+ #homePage #tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tiles button.tile{min-height:155px}
+ .hero-books{width:27%;opacity:.72}
+ .hero-science{width:18%;opacity:.38}
+}
+@media(max-width:760px){
+ #bar{width:94%;min-height:64px;margin-top:9px;padding:9px 11px;border-radius:17px;gap:6px}
+ #bar .brand{flex:0 0 auto;gap:5px;font-size:21px}
+ #bar .brand svg{width:31px;height:31px}
+ #bar .site-nav{display:none}
+ #bar .header-actions{gap:5px}
+ #bar .header-actions .staff{min-height:40px;padding-inline:10px;font-size:12px}
+ #bar #darkModeBtn,#bar #bell{width:38px;min-width:38px;height:40px;min-height:40px}
+ #homePage{width:94%;margin:16px auto 26px}
+ #intro{min-height:300px;padding:38px 16px 32px;border-radius:23px}
+ #intro .hero-eyebrow{font-size:12px}
+ #intro h1{font-size:clamp(29px,7vw,40px)}
+ #intro p{max-width:30ch;margin:11px auto 18px;font-size:16px}
+ #intro .hero-cta{min-height:48px;padding-inline:22px;font-size:15px}
+ .hero-books{left:-38px;bottom:-34px;width:42%;opacity:.32}
+ .hero-science{top:8px;right:0;width:25%;opacity:.22}
+ #homePage .home-section{margin-top:27px}
+ .section-heading{margin-bottom:14px}
+ .section-heading .section-note{font-size:14px}
+ #homePage #tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ #tiles button.tile{min-height:127px;padding:15px 8px;gap:8px;border-radius:15px;font-size:16px}
+ #tiles button.tile:last-child{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
+ #tiles button.tile .symbol{width:53px;height:53px;border-radius:16px;font-size:28px}
+ #homePage .updates-section{margin-top:30px}
+ #updates button.news{min-height:70px;gap:10px;padding:10px;border-radius:13px}
+ #updates .doc{width:42px}
+ #updates .summary strong{font-size:14px}
+ #updates .summary small{font-size:12px}
+ #updates .news time{font-size:11px}
+ .site-footer{width:94%}
+}
+@media(max-width:390px){
+ #bar .brand{font-size:19px}
+ #bar .header-actions{gap:3px}
+ #bar .header-actions .staff{padding-inline:8px;font-size:11px}
+ #bar #darkModeBtn,#bar #bell{width:34px;min-width:34px}
+ #updates button.news{gap:7px;padding-inline:8px}
+ #updates .doc{width:36px}
+ #updates .news time{font-size:10px}
+}
 </style></head><body>
 <header id="bar">
-<button class="brand" onclick="home()">تحديد للاختبارات</button>
+<button class="brand" onclick="home()" aria-label="العودة إلى الرئيسية">
+<svg aria-hidden="true" viewBox="0 0 44 44" fill="none"><path d="M5 8 22 18 39 8 22 2 5 8Z" fill="currentColor"/><path d="M5 19 22 29 39 19M5 29 22 39 39 29" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>
+<span>تحديد</span>
+</button>
+<nav class="site-nav" aria-label="التنقل الرئيسي">
 <button class="active" onclick="home()">الرئيسية</button>
+<button class="nav-link" onclick="home();document.getElementById('tiles').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})">المواد الدراسية</button>
+<button class="nav-link" onclick="home();document.getElementById('updates').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})">أحدث التحديدات</button>
+</nav>
+<div class="header-actions">
 <button id="darkModeBtn" aria-label="تبديل المظهر" aria-pressed="false" onclick="toggleDarkMode()">🌙</button>
 <button class="staff" onclick="showLogin();window.scrollTo(0,0)">دخول المشرف</button>
 <button id="bell" aria-label="التنبيهات" onclick="showNotifications()"><span id="unread" aria-live="polite"></span><svg viewBox="0 0 30 32" fill="none" stroke="white" stroke-width="2.5"><path d="M13 5a2 2 0 1 1 4 0M3 25Q6 22 6 15C6 1 24 1 24 15Q24 22 27 25ZM12 28Q15 33 18 28"/></svg></button>
+</div>
 </header>
 <dialog id="popup"><button class="plain" onclick="this.parentNode.close()">إغلاق ×</button><h2 id="heading"></h2><div id="rows"></div></dialog>
 <main id="homePage">
 <section id="intro" class="heroBox">
 <span class="hero-eyebrow">منصة تعليمية للاستعداد والتميّز</span>
-<h1>مرحباً بك في<span>تحديد للاختبارات</span></h1>
-<p>منصة تحديد للاختبارات لمساعدتك في الاستعداد والتميز</p>
-<div class="hero-motifs" aria-hidden="true"><span>📚</span><span>⚡</span><span>✦</span></div>
-<button type="button" class="hero-cta" onclick="document.getElementById('tiles').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})">تصفح المواد والاختبارات</button>
+<h1>استعد لاختباراتك بثقة</h1>
+<p>حدد مادتك وابدأ مراجعة منظمة وواضحة</p>
+<button type="button" class="hero-cta" onclick="document.getElementById('tiles').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})">استعرض المواد</button>
+<div class="hero-illustration hero-books" aria-hidden="true">
+<svg viewBox="0 0 360 250" fill="none">
+<path d="M18 154c54-27 108-29 162-9l156-24v50l-156 28c-54-20-108-18-162 9v-54Z" fill="#d9b761"/>
+<path d="M18 145c54-28 108-29 162-9l156-24v49l-156 28c-54-20-108-18-162 9v-53Z" fill="#f7e8c4"/>
+<path d="M18 145c54-28 108-29 162-9l156-24v17l-156 29c-54-20-108-18-162 9v-22Z" fill="#d5b96e"/>
+<path d="M30 88c51-26 101-28 151-9l147-22v48l-147 25c-50-19-100-17-151 9V88Z" fill="#23395f" stroke="#e0bb58" stroke-width="4"/>
+<path d="M31 89c50-25 100-27 149-9v48c-49-18-99-16-149 9V89Z" fill="#172a4e"/>
+<path d="m143 92 17 10 17-10-17-8-17 8Zm0 10 17 10 17-10m-34 9 17 10 17-10" stroke="#e0bb58" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="hero-illustration hero-science" aria-hidden="true">
+<svg viewBox="0 0 220 260" fill="none" stroke="#d7e1f1" stroke-width="2">
+<ellipse cx="109" cy="58" rx="48" ry="17" transform="rotate(35 109 58)"/><ellipse cx="109" cy="58" rx="48" ry="17" transform="rotate(-35 109 58)"/><ellipse cx="109" cy="58" rx="48" ry="17" transform="rotate(90 109 58)"/><circle cx="109" cy="58" r="4" fill="#f0c875" stroke="none"/>
+<path d="M40 127h42v15l-4 6v42c0 8-6 14-14 14H58c-8 0-14-6-14-14v-42l-4-6v-15Zm3 46h36"/><path d="m128 206 53-72 25 72h-78Z"/><path d="M151 190h30M167 172v18M127 112h39" stroke="#f0c875"/>
+</svg>
+</div>
 </section>
-<h2>المواد الدراسية</h2>
-<p class="section-note">اختر المادة للوصول إلى أحدث التحديدات والاختبارات.</p>
+<section class="home-section" aria-labelledby="subjectsHeading">
+<div class="section-heading"><h2 id="subjectsHeading">المواد الدراسية</h2><p class="section-note">ابدأ من المادة التي تستعد لاختبارها</p></div>
 <div id="tiles"></div>
-<h2>أحدث التحديدات</h2>
-<p class="section-note">كل ما تحتاجه من تحديثات دراسية في مكان واحد.</p>
+ </section>
+<section class="home-section updates-section" aria-labelledby="updatesHeading">
+<div class="section-heading"><h2 id="updatesHeading">أحدث التحديدات</h2><p class="section-note">تابع آخر الإعلانات والتحديثات الدراسية</p></div>
 <div id="updates" aria-live="polite">جارٍ التحميل…</div>
+</section>
 <section id="subjectPage" class="hidden">
 
 <button class="secondary" onclick="home()">العودة للرئيسية</button>
@@ -1467,7 +1602,7 @@ async function render(){
  const card=document.createElement('button');
  card.className='news';
  card.dataset.name=post.category;
- card.innerHTML='<span class="doc"><svg aria-hidden="true" viewBox="0 0 28 32" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"><path d="M4 2H16L24 10V30H4ZM16 2V10H24M8 16H20M8 21H18"/></svg></span><span class="summary">'+escapeText(post.category)+'<small>'+escapeText(post.content||post.title)+'</small></span><time></time>';
+ card.innerHTML='<span class="doc"><svg aria-hidden="true" viewBox="0 0 28 32" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"><path d="M4 2H16L24 10V30H4ZM16 2V10H24M8 16H20M8 21H18"/></svg></span><span class="summary"><span class="update-category">'+escapeText(post.category)+'</span><strong>'+escapeText(post.title)+'</strong><small>'+escapeText(post.content||'')+'</small></span><time></time>';
  card.title=post.title;
  card.querySelector('time').dateTime=post.created_at;
  card.onclick=()=>openSubject(post.category,post.id);
