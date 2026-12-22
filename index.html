@@ -484,7 +484,7 @@ body{--ink:#0a163b;--paper:white;--line:#d6dfed;background:linear-gradient(145de
 body.dark-mode{--ink:#f6f8ff;--paper:#1a2946;--line:#354765;background:#09132a;color:white}
 button{font-family:inherit}
 #bar{margin:0 auto;width:100%;max-width:none;border-radius:0;padding:16px max(4%,calc((100% - 1120px)/2));background:#0e1e3e;flex-wrap:nowrap;min-height:92px}
-#bar button,.plain,button.tile,button.news,#next{background:none;padding:0;border:none;color:inherit;margin:0;font-size:inherit;display:flex;align-items:center;gap:14px}
+#bar button,.plain,button.tile,button.news{background:none;padding:0;border:none;color:inherit;margin:0;font-size:inherit;display:flex;align-items:center;gap:14px}
 #bar .brand{font-size:clamp(20px,2.6vw,29px);margin-left:auto}
 #bar .active{background:#ffd15c;color:#091735;padding:11px 21px}
 #bar .nav{font-size:20px;margin-left:auto}
@@ -504,12 +504,6 @@ body{background:white;--sub:#526074}
 #bar .nav{font-size:18px;margin-right:38px}
 #bar svg{width:24px}
 #homePage,footer{width:92%;max-width:1080px}
-#next{width:100%;min-height:105px;border-radius:15px;padding:15px 3%;background:#fcf7ee;text-align:right;font-size:30px;gap:20px}
-.dark-mode #next{background:#282d39}
-#next svg{width:42px;color:#b97909}
-#next .detail{border-right:1px solid #deb870;padding-right:20px}
-#next small{display:block;font-weight:400;color:var(--sub);font-size:17px}
-#remaining{margin-right:auto;background:#efb744;border-radius:30px;color:#091b38;padding:7px 18px;font-size:19px}
 #homePage h2{font-size:28px;color:var(--ink);margin:34px 0 24px}
 #homePage:has(#intro.hidden)>h2{display:none}
 #tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
@@ -549,11 +543,6 @@ dialog::backdrop{background:#07142c99}
 #bar .brand{font-size:clamp(16px,5vw,21px)}
 #bar .brand svg{width:34px}
 #homePage{margin:20px auto 10px}
-#next{padding:10px 4%;min-height:78px;gap:11px;font-size:21px;border-radius:11px}
-#next svg{width:29px}
-#next .detail{padding-right:10px}
-#next small{font-size:13px}
-#remaining{font-size:clamp(12px,3.5vw,16px);padding:7px 10px}
 #homePage h2{font-size:21px;margin:25px 0 18px}
 #tiles{gap:10px}
 button.tile{flex:0 0 calc((100% - 20px)/3);min-height:86px;font-size:16px;gap:3px;border-radius:10px}
@@ -614,10 +603,7 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 .tile:nth-child(3) .symbol{background:#eee3ff}
 .tile:nth-child(4) .symbol{background:#ffe1e2}
 #homePage #tiles+h2{display:flex;justify-content:space-between;align-items:center}
-#homePage:has(#intro.hidden) #tiles+h2,#homePage:has(#intro.hidden) #next{display:none}
-#next{margin-top:30px;border:1px solid #edce90}
-#bell{padding:8px;display:grid;place-items:center;border-radius:50%;background:var(--gold)}
-#bell svg{width:23px;height:23px;stroke:#101d3b}
+#homePage:has(#intro.hidden) #tiles+h2{display:none}
 #updates{background:var(--paper);border-radius:18px;padding:0 15px}
 #updates button:last-child{border-bottom:none}
 #homePage h2{margin:34px 0;font-size:26px}
@@ -649,13 +635,19 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 .tile .symbol{width:min(13.6vw,65px);font-size:min(7vw,33px);border-radius:30%}
 #updates{padding:0 9px}
 }
+</style><style>
+#bar{position:relative}
+#bar #bell{width:42px;height:42px;border-radius:50%;color:var(--gold)}
+#bar #bell svg{stroke:currentColor;width:25px;height:26px}
+#bar #bell:hover{background:#ffffff18}
+@media(max-width:760px){#bar #bell{position:absolute;left:3%;top:8px}#bar .brand{padding-left:44px}}
 </style></head><body>
 <header id="bar">
 <button class="brand" onclick="home()">تحديد للاختبارات</button>
 <button class="active" onclick="home()">الرئيسية</button>
-<button class="nav" onclick="panel(true)">جدول الاختبارات</button>
 <button id="darkModeBtn" aria-label="تبديل المظهر" onclick="toggleDarkMode()">🌙</button>
 <button class="staff" onclick="showLogin();window.scrollTo(0,0)">دخول المشرفين</button>
+<button id="bell" aria-label="التنبيهات" onclick="showNotifications()"><svg viewBox="0 0 30 32" fill="none" stroke="white" stroke-width="2.5"><path d="M13 5a2 2 0 1 1 4 0M3 25Q6 22 6 15C6 1 24 1 24 15Q24 22 27 25ZM12 28Q15 33 18 28"/></svg></button>
 </header>
 <dialog id="popup"><button class="plain" onclick="this.parentNode.close()">إغلاق ×</button><h2 id="heading"></h2><div id="rows"></div></dialog>
 <main id="homePage">
@@ -664,12 +656,7 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 <p>منصة تحديد للاختبارات لمساعدتك في الاستعداد والتميز</p>
 </section>
 <h2>المواد الدراسية</h2><div id="tiles"></div>
-<button id="next" onclick="panel(true)">
-<svg viewBox="0 0 40 40" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><rect x="3" y="6" width="34" height="31" rx="4"/><path d="M4 15H36M12 2V10M28 2V10M12 22h.2m8 0h.2m8 0h.2M12 29h.2m8 0h.2m8 0h.2"/></svg>
-<span class="detail"><small id="examLabel">الاختبار القادم</small><span id="exam"></span></span>
-<span id="remaining"></span></button>
-<h2>أحدث التحديدات<button id="bell" aria-label="التنبيهات" onclick="panel(false)"><svg viewBox="0 0 30 32" fill="none" stroke="white" stroke-width="2.5"><path d="M13 5a2 2 0 1 1 4 0M3 25Q6 22 6 15C6 1 24 1 24 15Q24 22 27 25ZM12 28Q15 33 18 28"/></svg></button>
-</h2><div id="updates" aria-live="polite">جارٍ التحميل…</div>
+<h2>أحدث التحديدات</h2><div id="updates" aria-live="polite">جارٍ التحميل…</div>
 <section id="subjectPage" class="hidden">
 
 <button class="secondary" onclick="home()">العودة للرئيسية</button>
@@ -698,26 +685,6 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 <h2>لوحة التحكم</h2>
 
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
-<style>
-#planner{margin-top:20px;color:var(--ink);background:var(--paper)}
-#planner fieldset,#examList>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:0;padding:12px 0;min-width:0}
-#planner label,#examList span{flex:1 1 180px;min-width:0}
-#planner input,#planner select{width:100%;min-width:0;padding:12px;font:inherit;border:1px solid #afbdd4;border-radius:10px;margin:6px 0}
-#examList>div{border-top:1px solid var(--line)}
-#examStatus{font-weight:bold}
-</style>
-<section id="planner" class="panel">
-<h3>جدول الاختبارات</h3>
-<p>كل المواعيد بتوقيت الرياض. يظهر أقرب اختبار في الصفحة الرئيسية.</p>
-<form id="examForm"><fieldset id="examFields">
-<label>المادة<select id="examSubject" required></select></label>
-<label>التاريخ والوقت<input id="examDate" type="datetime-local" required></label>
-<button id="saveExam">إضافة موعد</button>
-<button id="cancelExam" class="secondary" type="button" hidden onclick="stopEditing()">إلغاء</button>
-</fieldset></form>
-<p id="examStatus" role="status"></p>
-<div id="examList"></div>
-</section>
 <div class="panel" style="margin-top:20px">
   <h3>📊 إحصائيات الموقع</h3>
 
@@ -987,7 +954,7 @@ async function login(){
 }
 
 async function logout(){
-  stopEditing();
+
   await supabaseClient.auth.signOut();
   home();
 }
@@ -1118,77 +1085,9 @@ if(files.length){
 // مواعيد محفوظة في updates بصلاحيات المنشورات نفسها
 const examKey='[tahdeed:exam:v1]';
 const isExam=p=>p.title===examKey;
-let exams=[], editing=null, saving=false;
-const localTime=date=>new Date(Date.parse(date)+10800000).toISOString().slice(0,16);
-const examTime=date=>new Date(date).toLocaleString('ar-EG',{timeZone:'Asia/Riyadh',dateStyle:'full',timeStyle:'short'});
-function stopEditing(){
- editing=null;
- byId('examForm').reset();
- byId('cancelExam').hidden=true;
- byId('saveExam').textContent='إضافة موعد';
-}
-function drawSchedule(){
- const list=byId('examList');
- list.replaceChildren();
- if(!exams.length) list.textContent='لا توجد مواعيد مسجلة';
- for(const e of exams){
-  const row=document.createElement('div');
-  const label=document.createElement('span');
-  label.textContent=e.subject+' • '+examTime(e.date)+(Date.parse(e.date)<=Date.now()?' (انتهى)':'');
-  const edit=document.createElement('button'), remove=document.createElement('button');
-  edit.textContent='تعديل';
-  remove.textContent='حذف';
-  remove.className='danger';
-  edit.onclick=()=>{
-   if(saving)return;
-   editing=e;
-   byId('examSubject').value=e.subject;
-   byId('examDate').value=localTime(e.date);
-   byId('cancelExam').hidden=false;
-   byId('saveExam').textContent='حفظ التعديل';
-   byId('examStatus').textContent='';
-   byId('examDate').focus();
-  };
-  remove.onclick=()=>{
-   if(!saving && confirm('حذف موعد '+label.textContent+'؟'))writeExam(e,null);
-  };
-  row.append(label,edit,remove);
-  list.append(row);
- }
-}
-async function writeExam(old,payload){
- if(saving)return;
- saving=true;
- const status=byId('examStatus');
- status.textContent='جارٍ الحفظ…';
- byId('examFields').disabled=true;
- try{
-  const table=supabaseClient.from('updates');
-  const query=old?(payload?table.update(payload):table.delete()).eq('id',old.id).eq('title',examKey).eq('content',old.date).eq('category',old.subject):table.insert(payload);
-  const {data,error}=await query.select('id');
-  if(error||data?.length!==1)throw Error('تعذّر الحفظ. حدّث الصفحة وتأكد من صلاحيات حساب المشرف.');
-  if(payload||editing?.id===old?.id)stopEditing();
-  status.textContent=payload?'تم حفظ الموعد':'تم حذف الموعد';
-  await render();
- }catch(err){status.textContent=err.message}
- finally{saving=false;byId('examFields').disabled=false}
-}
 const demo = location.protocol==='file:';
-if(demo) exams.push({subject:'فيزياء',date:new Date(Date.now()+172800000).toISOString()});
 const byId=id=>document.getElementById(id);
 const icons={'فيزياء':'⚡','كيمياء':'🧪','أحياء':'🧬','رياضيات':'📐','إنجليزي':'🇬🇧'};
-for(const name of Object.keys(icons))byId('examSubject').add(new Option(name,name));
-byId('examForm').onsubmit=event=>{
- event.preventDefault();
- const subject=byId('examSubject').value;
- const date=byId('examDate').value+':00+03:00';
- const status=byId('examStatus');
- if(!(Date.parse(date)>Date.now())){status.textContent='اختر موعدًا مستقبليًا بتوقيت الرياض';return}
- if(exams.some(e=>e.id!==editing?.id&&e.subject===subject&&Date.parse(e.date)===Date.parse(date))){
-  status.textContent='هذا الموعد مسجل بالفعل';return;
- }
- writeExam(editing,{category:subject,title:examKey,content:date,image_url:'[]',published:true});
-};
 for(const name of Object.keys(icons)){
  const tile=document.createElement('button');
  tile.className='tile';
@@ -1204,48 +1103,26 @@ function openSubject(name,postId){
  showSubject(name,postId);
  window.scrollTo(0,0);
 }
-const upcoming=()=>exams.filter(e=>new Date(e.date)>new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date));
-function countdown(){
- const e=upcoming()[0];
- const minutes=e?Math.ceil((Date.parse(e.date)-Date.now())/60000):0;
- const days=e?Math.ceil((new Date(e.date)-Date.now())/86400000):0;
- byId('examLabel').textContent=e?'الاختبار القادم':'جدول الاختبارات';
- byId('exam').textContent=e?e.subject:'لا مواعيد حاليًا';
- byId('remaining').textContent=!e?'عرض الجدول':days===1?'باقي '+Math.floor(minutes/60)+' س و '+minutes%60+' د':days===2?'باقي يومين':'باقي '+days+(days<=10?' أيام':' يومًا');
-}
-countdown();
-setInterval(()=>{
- countdown();
- if(byId('popup').open&&byId('popup').dataset.mode==='schedule')panel(true);
-},60000);
 let posts=[];
-function panel(schedule){
- byId('popup').dataset.mode=schedule?'schedule':'posts';
- const box=byId('rows');
- byId('heading').textContent=schedule?'جدول الاختبارات':'آخر التنبيهات';
- box.replaceChildren();
- const list=schedule?upcoming():posts.slice(0,10);
- if(!list.length)box.textContent=schedule?'لا توجد اختبارات قادمة':'لا توجد تنبيهات حالياً';
- for(const item of list){
- const row=document.createElement('button');
- row.textContent=schedule?item.subject+' • '+examTime(item.date):item.category+' • '+item.title;
- row.onclick=()=>{byId('popup').close();openSubject(item.subject||item.category,schedule?null:item.id)};
- box.append(row);
+function showNotifications(){
+ const popup=byId('popup'), box=byId('rows');
+ byId('heading').textContent='آخر التنبيهات';
+ box.textContent=posts.length?'':'لا توجد تنبيهات حالياً';
+ for(const item of posts.slice(0,10)){
+  const row=document.createElement('button');
+  row.textContent=item.category+' • '+item.title;
+  row.onclick=()=>{popup.close();openSubject(item.category,item.id)};
+  box.append(row);
  }
- if(!byId('popup').open)byId('popup').showModal();
+ if(!popup.open)popup.showModal();
 }
 const example=[{category:'أحياء',title:'الاختبار النهائي',content:'أ. بندر العتيبي\nمن صفحة ٢٤ إلى ٤٦',created_at:new Date()}];
 async function render(){
  const {data,error}=demo?{data:example}:await supabaseClient.from('updates').select('*').eq('published',true).order('created_at',{ascending:false});
- if(error){updates.textContent='تعذر تحميل التحديدات والجدول';byId('examStatus').textContent='تعذر تحديث الجدول';return}
+ if(error){updates.textContent='تعذر تحميل التحديدات';return}
  posts=data.filter(p=>!isExam(p));
- if(!demo){
-  exams=data.filter(p=>isExam(p)&&Number.isFinite(Date.parse(p.content))).map(p=>({id:p.id,subject:p.category,date:p.content})).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
-  drawSchedule();
-  countdown();
-  if(byId('popup').open)panel(byId('popup').dataset.mode==='schedule');
- }
- updates.textContent=error?'تعذر تحميل التحديدات':posts.length?'':'لا توجد تحديدات حالياً';
+ if(byId('popup').open)showNotifications();
+ updates.textContent=posts.length?'':'لا توجد تحديدات حالياً';
  for(const post of posts){
  const card=document.createElement('button');
  card.className='news';
