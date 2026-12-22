@@ -754,8 +754,22 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 <script>
-const SUPABASE_URL = 'https://rnyaqlnnrqlktcfmyyyh.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_i60DzS7Lp1OvB9RIWj1C2A_9YCgDM3w';
+const SUPABASE_ENVIRONMENTS = {
+  production: {
+    url: 'https://rnyaqlnnrqlktcfmyyyh.supabase.co',
+    key: 'sb_publishable_i60DzS7Lp1OvB9RIWj1C2A_9YCgDM3w'
+  },
+  staging: {
+    url: 'https://famjmkysztovezlnvxkh.supabase.co',
+    key: 'sb_publishable_A16oPlinVwZi-iOQORL3Iw_0TbaJgy1'
+  }
+};
+// Staging is opt-in via ?supabase=staging. All normal visits use production.
+const activeSupabase = new URLSearchParams(location.search).get('supabase') === 'staging'
+  ? SUPABASE_ENVIRONMENTS.staging
+  : SUPABASE_ENVIRONMENTS.production;
+const SUPABASE_URL = activeSupabase.url;
+const SUPABASE_KEY = activeSupabase.key;
 
 const supabaseClient = location.protocol==='file:' ? null : window.supabase?.createClient(
   SUPABASE_URL,
