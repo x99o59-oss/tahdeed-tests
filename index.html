@@ -637,7 +637,9 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 }
 </style><style>
 #bar{position:relative}
-#bar #bell{width:42px;height:42px;border-radius:50%;color:var(--gold)}
+#unread{position:absolute;right:-1px;top:0;min-width:20px;padding:0 4px;border-radius:14px;border:2px solid #101d3b;background:#dc1834;color:white;font:700 12px/17px Arial;text-align:center;direction:ltr;pointer-events:none}
+#unread:empty{display:none}
+#bar #bell{position:relative;width:42px;height:42px;border-radius:50%;color:var(--gold)}
 #bar #bell svg{stroke:currentColor;width:25px;height:26px}
 #bar #bell:hover{background:#ffffff18}
 @media(max-width:760px){#bar #bell{position:absolute;left:3%;top:8px}#bar .brand{padding-left:44px}}
@@ -647,7 +649,7 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 <button class="active" onclick="home()">الرئيسية</button>
 <button id="darkModeBtn" aria-label="تبديل المظهر" onclick="toggleDarkMode()">🌙</button>
 <button class="staff" onclick="showLogin();window.scrollTo(0,0)">دخول المشرفين</button>
-<button id="bell" aria-label="التنبيهات" onclick="showNotifications()"><svg viewBox="0 0 30 32" fill="none" stroke="white" stroke-width="2.5"><path d="M13 5a2 2 0 1 1 4 0M3 25Q6 22 6 15C6 1 24 1 24 15Q24 22 27 25ZM12 28Q15 33 18 28"/></svg></button>
+<button id="bell" aria-label="التنبيهات" onclick="showNotifications()"><span id="unread" aria-live="polite"></span><svg viewBox="0 0 30 32" fill="none" stroke="white" stroke-width="2.5"><path d="M13 5a2 2 0 1 1 4 0M3 25Q6 22 6 15C6 1 24 1 24 15Q24 22 27 25ZM12 28Q15 33 18 28"/></svg></button>
 </header>
 <dialog id="popup"><button class="plain" onclick="this.parentNode.close()">إغلاق ×</button><h2 id="heading"></h2><div id="rows"></div></dialog>
 <main id="homePage">
@@ -1104,23 +1106,54 @@ function openSubject(name,postId){
  window.scrollTo(0,0);
 }
 let posts=[];
+const seenKey='tahdeed:read-posts:v1';
+let seen=null;
+function loadSeen(){
+ try{
+  const ids=JSON.parse(localStorage.getItem(seenKey));
+  if(Array.isArray(ids))seen=new Set(ids);
+ }catch{}
+}
+loadSeen();
+function remember(){
+ try{localStorage.setItem(seenKey,JSON.stringify([...seen]))}catch{}
+}
+function updateCount(){
+ if(!seen){
+  // On the first visit, ignore the archive but keep today's updates unread.
+  seen=new Set(posts.filter(p=>Date.now()-Date.parse(p.created_at)>=86400000).map(p=>String(p.id)));
+  remember();
+ }
+ const count=posts.filter(p=>!seen.has(String(p.id))).length;
+ byId('unread').textContent=count?String(count):'';
+ byId('bell').setAttribute('aria-label',count?'التنبيهات، غير المقروءة '+count:'التنبيهات');
+}
+window.addEventListener('storage',event=>{
+ if(event.key===seenKey&&event.newValue){loadSeen();updateCount()}
+});
 function showNotifications(){
  const popup=byId('popup'), box=byId('rows');
  byId('heading').textContent='آخر التنبيهات';
  box.textContent=posts.length?'':'لا توجد تنبيهات حالياً';
- for(const item of posts.slice(0,10)){
+ for(const item of posts){
   const row=document.createElement('button');
   row.textContent=item.category+' • '+item.title;
   row.onclick=()=>{popup.close();openSubject(item.category,item.id)};
   box.append(row);
  }
  if(!popup.open)popup.showModal();
+ if(seen){
+  for(const post of posts)seen.add(String(post.id));
+  remember();
+  updateCount();
+ }
 }
 const example=[{category:'أحياء',title:'الاختبار النهائي',content:'أ. بندر العتيبي\nمن صفحة ٢٤ إلى ٤٦',created_at:new Date()}];
 async function render(){
  const {data,error}=demo?{data:example}:await supabaseClient.from('updates').select('*').eq('published',true).order('created_at',{ascending:false});
  if(error){updates.textContent='تعذر تحميل التحديدات';return}
  posts=data.filter(p=>!isExam(p));
+ updateCount();
  if(byId('popup').open)showNotifications();
  updates.textContent=posts.length?'':'لا توجد تحديدات حالياً';
  for(const post of posts){
@@ -1594,6 +1627,17 @@ let updatesChannel = supabaseClient
     }
   )
   .subscribe();
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)render();
+ });
+ // Refresh the count even when the realtime connection drops.
+ setInterval(async()=>{
+  if(document.hidden)return;
+  const {data,error}=await supabaseClient.from('updates').select('id,title').eq('published',true);
+  if(error||document.hidden)return;
+  const ids=new Set(data.filter(p=>!isExam(p)).map(p=>p.id));
+  if(ids.size!==posts.length||posts.some(p=>!ids.has(p.id)))render();
+ },60000);
 }
 function toggleDarkMode(){
 
