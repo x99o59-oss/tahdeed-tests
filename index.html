@@ -479,8 +479,8 @@ body.dark-mode select {
 </style>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap');
-body{--ink:#0a163b;--paper:white;--line:#d6dfed;background:linear-gradient(145deg,#f9fafc,#edf2fb);color:var(--ink);min-height:100vh;font-family:'Readex Pro',Tahoma,Arial,sans-serif;display:flex;flex-direction:column}
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap');
+body{--ink:#0a163b;--paper:white;--line:#d6dfed;background:linear-gradient(145deg,#f9fafc,#edf2fb);color:var(--ink);min-height:100vh;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;display:flex;flex-direction:column}
 body.dark-mode{--ink:#f6f8ff;--paper:#1a2946;--line:#354765;background:#09132a;color:white}
 button{font-family:inherit}
 #bar{margin:0 auto;width:100%;max-width:none;border-radius:0;padding:16px max(4%,calc((100% - 1120px)/2));background:#0e1e3e;flex-wrap:nowrap;min-height:92px}
@@ -495,57 +495,74 @@ button{font-family:inherit}
 #darkModeBtn:after{content:'';width:26px;height:26px;box-shadow:-8px 6px white;border-radius:50%;transform:translate(4px,-4px)}
 .dark-mode #darkModeBtn:after{background:#ffd15c;box-shadow:none;transform:none}
 #homePage,footer{width:95%;max-width:1160px;padding:0;margin:30px auto}
-#intro{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(140deg,#16294c,#081737);border-radius:17px;color:white;padding:25px 5%;min-height:150px}
-#intro>svg{position:absolute;right:0;bottom:0;height:100%;pointer-events:none}
-.pitch{margin-right:11%;z-index:1}
-.pitch strong{font-size:clamp(26px,4vw,44px);display:block;margin-bottom:7px}
-.pitch span{font-size:clamp(17px,2.4vw,26px)}
-#next{border-right:1px solid #99a6bc;border-radius:0;padding-right:4%;font-size:clamp(18px,2.6vw,28px);gap:30px;z-index:1}
-#next svg{width:64px;color:#ffd052}
-#remaining{display:block;color:#ffd052;margin-top:5px}
-#homePage h2{display:flex;align-items:center;gap:15px;font-size:29px;color:var(--ink);margin:38px 0 24px}
-#homePage h2:before{content:'';width:6px;height:1.35em;background:#ffbf34;border-radius:5px}
+body{background:white;--sub:#526074}
+.dark-mode{--sub:#c1cee2}
+#bar{min-height:66px;padding-block:9px;background:#081e3c;gap:18px}
+#bar .brand{font-size:24px}
+#bar .brand svg{width:42px;height:40px}
+#bar .active{background:none;color:white;border-radius:0;border-bottom:3px solid #ffbf47;padding:6px 12px;font-size:19px}
+#bar .nav{font-size:18px;margin-right:38px}
+#bar svg{width:24px}
+#homePage,footer{width:92%;max-width:1080px}
+#next{width:100%;min-height:105px;border-radius:15px;padding:15px 3%;background:#fcf7ee;text-align:right;font-size:30px;gap:20px}
+.dark-mode #next{background:#282d39}
+#next svg{width:42px;color:#b97909}
+#next .detail{border-right:1px solid #deb870;padding-right:20px}
+#next small{display:block;font-weight:400;color:var(--sub);font-size:17px}
+#remaining{margin-right:auto;background:#efb744;border-radius:30px;color:#091b38;padding:7px 18px;font-size:19px}
+#homePage h2{font-size:28px;color:var(--ink);margin:34px 0 24px}
 #homePage:has(#intro.hidden)>h2{display:none}
-#tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:0 5px}
-button.tile,button.news,dialog{background:var(--paper);border:1px solid var(--line);box-shadow:0 3px 5px #0d235518;border-radius:19px;color:var(--ink)}
-button.tile{flex-direction:column;justify-content:center;min-height:178px;position:relative;font-size:24px;transition:transform .2s}
-.tile:hover,.news:hover{transform:translateY(-2px);border-color:#ecb332}
-.pic{display:grid;place-items:center;height:92px;aspect-ratio:1;border-radius:23%;color:#091940;flex:none}
-.pic svg{width:76%}
-.tile.fresh:after{content:'جديد';background:#189324;color:white;border-radius:30px;font-size:15px;position:absolute;top:10px;left:13px;padding:4px 15px}
-#updates{display:grid;gap:15px;margin:0 5px}
-button.news{text-align:right;padding:18px 4%;gap:30px;width:100%;font-size:25px;line-height:1.6;overflow-wrap:anywhere}
-.news small{display:block;font-weight:400;white-space:pre-line}
-.news i{color:#ffbd2c;font-style:normal}
-footer{background:none;border-top:1px solid #aabbd3;border-radius:0;padding:19px 0;margin:auto auto 0;color:var(--ink)}
+#tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+[data-name]{--tone:#555f75;--wash:#eff1f6}
+[data-name="فيزياء"]{--tone:#5716ac;--wash:#f0e8ff}
+[data-name="كيمياء"]{--tone:#084edf;--wash:#dff5ff}
+[data-name="أحياء"]{--tone:#008039;--wash:#e3fbea}
+[data-name="رياضيات"]{--tone:#c94c00;--wash:#fff0e4}
+[data-name="إنجليزي"]{--tone:#ae0a57;--wash:#ffe7ef}
+button.tile{flex:1;flex-direction:column;justify-content:center;min-height:130px;font-size:23px;gap:7px;border-radius:13px;background:var(--wash);border:1px solid color-mix(in srgb,var(--tone) 53%,white);transition:transform .2s}
+.dark-mode button.tile{background:color-mix(in srgb,var(--tone) 23%,#17243c)}
+.dark-mode .tile .pic{color:color-mix(in srgb,var(--tone) 38%,white)}
+.tile:hover{transform:translateY(-3px)}
+.pic{display:grid;place-items:center;color:var(--tone);width:50px;flex:none}
+.pic svg{width:100%}
+.pic svg [stroke]:not([stroke="none"]){stroke:currentColor}
+.pic svg [fill]:not([fill="none"]){fill:currentColor}
+#updates{display:grid;grid-template-columns:minmax(0,1fr)}
+#homePage #tiles+h2{margin-bottom:9px}
+button.news{width:100%;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;gap:19px;text-align:right;font-size:22px;line-height:1.5}
+.news:hover{background:#8497bc12}
+.doc{width:60px;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;color:var(--tone);background:var(--wash);flex:none}
+.doc svg{width:52%}
+.summary{min-width:0;flex:1}
+.news small{display:block;color:var(--sub);font-size:17px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news time{font-size:16px;font-weight:400;color:var(--sub)}
+.news:after{content:'';width:9px;height:9px;transform:rotate(45deg);border-left:2px solid var(--sub);border-bottom:2px solid var(--sub);margin-left:5px}
+.newDot{display:inline-block;background:#e7a425;width:.5em;height:.5em;border-radius:50%;margin-left:9px;vertical-align:middle}
+footer{background:none;border-radius:0;padding:20px 0;margin:0 auto;color:var(--ink)}
 footer button{margin:auto!important;font-weight:400}
-dialog{width:min(92%,470px);padding:25px}
+dialog{width:min(92%,470px);padding:25px;background:var(--paper);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
 dialog::backdrop{background:#07142c99}
 #rows button{display:block;width:100%;margin:8px 0;background:#ffd164}
 @media(max-width:760px){
-#bar{padding:13px 5%;min-height:82px}
-#bar .active,#bar .nav,#bar #darkModeBtn{display:none}
+#bar{min-height:64px;gap:6px}
+#bar .active,#bar .nav{display:none}
 #bar .brand{font-size:clamp(16px,5vw,21px)}
-#bar .brand svg{width:48px}
-#homePage{margin:14px auto 50px}
-#intro{padding:12px 3%;min-height:116px;border-radius:14px}
-#intro>svg{height:47%}
-.pitch{margin-right:6%}
-.pitch strong{font-size:clamp(16px,5.5vw,26px)}
-.pitch span{font-size:clamp(11px,3.45vw,18px)}
-#next{flex-direction:column-reverse;gap:5px;font-size:clamp(12px,3.8vw,20px);width:35%;padding-right:3%}
+#bar .brand svg{width:34px}
+#homePage{margin:20px auto 10px}
+#next{padding:10px 4%;min-height:78px;gap:11px;font-size:21px;border-radius:11px}
 #next svg{width:29px}
-#homePage h2{font-size:21px;gap:9px;margin:25px 5px 16px}
-#homePage h2:before{width:4px}
-#tiles{grid-template-columns:1fr 1fr;gap:10px}
-button.tile{flex-direction:row;font-size:clamp(14px,4.2vw,20px);min-height:60px;gap:6px;border-radius:12px}
-.tile:last-child{grid-column:2}
-.pic{height:clamp(36px,11.8vw,46px)}
-.tile.fresh:after{font-size:10px;padding:2px 7px;top:2px;left:10%;line-height:1.1}
-.tile.fresh span:last-child{padding-top:12px}
-button.news{font-size:clamp(16px,5vw,22px);padding:18px 4%;gap:14px;border-radius:14px}
-.news .pic{height:60px}
-.news small{font-size:.94em}
+#next .detail{padding-right:10px}
+#next small{font-size:13px}
+#remaining{font-size:clamp(12px,3.5vw,16px);padding:7px 10px}
+#homePage h2{font-size:21px;margin:25px 0 18px}
+#tiles{gap:10px}
+button.tile{flex:0 0 calc((100% - 20px)/3);min-height:86px;font-size:16px;gap:3px;border-radius:10px}
+.tile:nth-child(n+4){flex-basis:39%}
+.pic{width:36px}
+button.news{font-size:17px;gap:10px;padding:10px 0}
+.doc{width:45px;border-radius:9px}
+.news small{font-size:14px}
+.news time{font-size:12px}
 footer{font-size:16px}
 }
 </style>
@@ -574,7 +591,7 @@ body:has(#imageViewer[style*="display: flex"]){overflow:hidden}
 }
 </style></head><body>
 <header id="bar">
-<button class="brand" onclick="home()"><svg viewBox="0 0 70 55" fill="none" stroke="#ffd055" stroke-width="5"><path d="M4 10V45Q23 41 35 51Q46 41 66 45V10M11 12Q24 13 34 29Q46 13 64 3"/></svg>تحديد للاختبارات</button>
+<button class="brand" onclick="home()"><svg viewBox="0 0 44 36" stroke="#ffbe49" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M22 8Q15 1 2 4V30Q14 27 22 34Q30 27 42 30V4Q29 1 22 8V34"/></svg>تحديد للاختبارات</button>
 <button class="active" onclick="home()">الرئيسية</button>
 <button class="nav" onclick="panel(true)">جدول الاختبارات</button>
 <button id="darkModeBtn" aria-label="تبديل المظهر" onclick="toggleDarkMode()"></button>
@@ -583,9 +600,10 @@ body:has(#imageViewer[style*="display: flex"]){overflow:hidden}
 <dialog id="popup"><button class="plain" onclick="this.parentNode.close()">إغلاق ×</button><h2 id="heading"></h2><div id="rows"></div></dialog>
 <main id="homePage">
 <section id="intro" class="heroBox">
-<svg viewBox="0 0 150 150" stroke="#edb83d" opacity=".55" fill="none"><path d="M0 150V100L55 77V32L105 6V150M55 77V150M55 77L105 100M105 50L150 26M0 150L150 74"/></svg>
-<div class="pitch"><strong>وش بتذاكر اليوم؟</strong><span>اختر المادة وشوف آخر تحديد</span></div>
-<button id="next" onclick="panel(true)"><span><span id="exam"></span><span id="remaining"></span></span><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="4" y="11" width="56" height="49" rx="8"/><path d="M4 26H60M19 4V16M45 4V16"/></svg></button>
+<button id="next" onclick="panel(true)">
+<svg viewBox="0 0 40 40" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><rect x="3" y="6" width="34" height="31" rx="4"/><path d="M4 15H36M12 2V10M28 2V10M12 22h.2m8 0h.2m8 0h.2M12 29h.2m8 0h.2m8 0h.2"/></svg>
+<span class="detail"><small id="examLabel">الاختبار القادم</small><span id="exam"></span></span>
+<span id="remaining"></span></button>
 </section>
 <h2>المواد الدراسية</h2><div id="tiles"></div>
 <h2>أحدث التحديدات</h2><div id="updates" aria-live="polite">جارٍ التحميل…</div>
@@ -1115,8 +1133,8 @@ byId('examForm').onsubmit=event=>{
  writeExam(editing,{category:subject,title:examKey,content:date,image_url:'[]',published:true});
 };
 function picture(name){
- const [bg,art]=icons[name]||icons['فيزياء'];
- return '<span class="pic" style="background:'+bg+'"><svg aria-hidden="true" viewBox="0 0 70 70" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">'+art+'</svg></span>';
+ const [,art]=icons[name]||icons['فيزياء'];
+ return '<span class="pic"><svg aria-hidden="true" viewBox="0 0 70 70" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">'+art+'</svg></span>';
 }
 for(const name of Object.keys(icons)){
  const tile=document.createElement('button');
@@ -1138,8 +1156,9 @@ function countdown(){
  const e=upcoming()[0];
  const minutes=e?Math.ceil((Date.parse(e.date)-Date.now())/60000):0;
  const days=e?Math.ceil((new Date(e.date)-Date.now())/86400000):0;
- byId('exam').textContent=e?'اختبار '+e.subject:'جدول الاختبارات';
- byId('remaining').textContent=!e?'لا مواعيد حالياً':days===1?'باقي '+Math.floor(minutes/60)+' س و '+minutes%60+' د':days===2?'باقي يومين':'باقي '+days+(days<=10?' أيام':' يومًا');
+ byId('examLabel').textContent=e?'الاختبار القادم':'جدول الاختبارات';
+ byId('exam').textContent=e?e.subject:'لا مواعيد حاليًا';
+ byId('remaining').textContent=!e?'عرض الجدول':days===1?'باقي '+Math.floor(minutes/60)+' س و '+minutes%60+' د':days===2?'باقي يومين':'باقي '+days+(days<=10?' أيام':' يومًا');
 }
 countdown();
 setInterval(()=>{
@@ -1174,17 +1193,33 @@ async function render(){
   if(byId('popup').open)panel(byId('popup').dataset.mode==='schedule');
  }
  updates.textContent=error?'تعذر تحميل التحديدات':posts.length?'':'لا توجد تحديدات حالياً';
- for(const tile of document.querySelectorAll('.tile')){
- tile.classList.toggle('fresh',posts.some(p=>p.category===tile.dataset.name && Date.now()-Date.parse(p.created_at)<604800000));
- }
  for(const post of posts){
  const card=document.createElement('button');
  card.className='news';
- card.innerHTML=picture(post.category)+'<span>'+escapeText(post.category)+' <i>•</i> '+escapeText(post.title)+'<small>'+escapeText(post.content)+'</small></span>';
+ card.dataset.name=post.category;
+ card.innerHTML='<span class="doc"><svg aria-hidden="true" viewBox="0 0 28 32" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"><path d="M4 2H16L24 10V30H4ZM16 2V10H24M8 16H20M8 21H18"/></svg></span><span class="summary">'+escapeText(post.category)+'<small>'+escapeText(post.content||post.title)+'</small></span><time></time>';
+ card.title=post.title;
+ card.querySelector('time').dateTime=post.created_at;
  card.onclick=()=>openSubject(post.category,post.id);
  updates.append(card);
  }
+ refreshTimes();
 }
+function refreshTimes(){
+ const format=new Intl.RelativeTimeFormat('ar',{numeric:'auto'});
+ for(const t of updates.querySelectorAll('time')){
+  const date=new Date(t.dateTime);
+  if(!Number.isFinite(+date))continue;
+  const age=Math.max(0,Date.now()-date);
+  t.title=date.toLocaleString('ar-EG',{timeZone:'Asia/Riyadh'});
+  t.textContent=age<60000?'الآن':age<3600000?format.format(-Math.floor(age/60000),'minute'):age<86400000?format.format(-Math.floor(age/3600000),'hour'):age<604800000?format.format(-Math.floor(age/86400000),'day'):date.toLocaleDateString('ar-EG',{day:'numeric',month:'short',timeZone:'Asia/Riyadh'});
+  const summary=t.previousElementSibling;
+  const dot=summary.querySelector('.newDot');
+  if(age<86400000&&!dot)summary.insertAdjacentHTML('afterbegin','<span class="newDot" aria-label="جديد"></span>');
+  if(age>=86400000&&dot)dot.remove();
+ }
+}
+setInterval(refreshTimes,60000);
 function changeSlide(postIndex, direction){
   const images = window.postGalleries?.[postIndex];
   if(!images || !images.length) return;
