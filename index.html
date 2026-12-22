@@ -601,6 +601,26 @@ footer{font-size:16px}
 <h2>لوحة التحكم</h2>
 
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
+<style>
+#planner{margin-top:20px;color:var(--ink);background:var(--paper)}
+#planner fieldset,#examList>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:0;padding:12px 0;min-width:0}
+#planner label,#examList span{flex:1 1 180px;min-width:0}
+#planner input,#planner select{width:100%;min-width:0;padding:12px;font:inherit;border:1px solid #afbdd4;border-radius:10px;margin:6px 0}
+#examList>div{border-top:1px solid var(--line)}
+#examStatus{font-weight:bold}
+</style>
+<section id="planner" class="panel">
+<h3>جدول الاختبارات</h3>
+<p>كل المواعيد بتوقيت الرياض. يظهر أقرب اختبار في الصفحة الرئيسية.</p>
+<form id="examForm"><fieldset id="examFields">
+<label>المادة<select id="examSubject" required></select></label>
+<label>التاريخ والوقت<input id="examDate" type="datetime-local" required></label>
+<button id="saveExam">إضافة موعد</button>
+<button id="cancelExam" class="secondary" type="button" hidden onclick="stopEditing()">إلغاء</button>
+</fieldset></form>
+<p id="examStatus" role="status"></p>
+<div id="examList"></div>
+</section>
 <div class="panel" style="margin-top:20px">
   <h3>📊 إحصائيات الموقع</h3>
 
@@ -779,7 +799,7 @@ async function showSubject(subject){
 
   window.subjectGalleries = {};
 
-  subjectUpdates.innerHTML = (data || []).map((p, i) => {
+  subjectUpdates.innerHTML = (data || []).filter(p=>!isExam(p)).map((p, i) => {
     let images = [];
 
     if(p.image_url){
@@ -853,6 +873,7 @@ async function login(){
 }
 
 async function logout(){
+  stopEditing();
   await supabaseClient.auth.signOut();
   home();
 }
@@ -868,6 +889,7 @@ function checkImageLimit(input){
     'تم اختيار ' + input.files.length + ' صورة';
 }
 async function addPost(){
+ if(byId('title').value.trim()===examKey)return alert('اختر عنواناً آخر');
   const publishBtn = document.getElementById('publishBtn');
 
   if(publishBtn.disabled) return;
@@ -979,12 +1001,66 @@ if(files.length){
 
 
 
-// جدول الاختبارات بتوقيت الرياض. أزل // من بداية المثال وعدّل الموعد قبل النشر.
-const exams = [
-  // {subject:'فيزياء', date:'2027-05-16T08:00:00+03:00'},
-];
+// مواعيد محفوظة في updates بصلاحيات المنشورات نفسها
+const examKey='[tahdeed:exam:v1]';
+const isExam=p=>p.title===examKey;
+let exams=[], editing=null, saving=false;
+const localTime=date=>new Date(Date.parse(date)+10800000).toISOString().slice(0,16);
+const examTime=date=>new Date(date).toLocaleString('ar-EG',{timeZone:'Asia/Riyadh',dateStyle:'full',timeStyle:'short'});
+function stopEditing(){
+ editing=null;
+ byId('examForm').reset();
+ byId('cancelExam').hidden=true;
+ byId('saveExam').textContent='إضافة موعد';
+}
+function drawSchedule(){
+ const list=byId('examList');
+ list.replaceChildren();
+ if(!exams.length) list.textContent='لا توجد مواعيد مسجلة';
+ for(const e of exams){
+  const row=document.createElement('div');
+  const label=document.createElement('span');
+  label.textContent=e.subject+' • '+examTime(e.date)+(Date.parse(e.date)<=Date.now()?' (انتهى)':'');
+  const edit=document.createElement('button'), remove=document.createElement('button');
+  edit.textContent='تعديل';
+  remove.textContent='حذف';
+  remove.className='danger';
+  edit.onclick=()=>{
+   if(saving)return;
+   editing=e;
+   byId('examSubject').value=e.subject;
+   byId('examDate').value=localTime(e.date);
+   byId('cancelExam').hidden=false;
+   byId('saveExam').textContent='حفظ التعديل';
+   byId('examStatus').textContent='';
+   byId('examDate').focus();
+  };
+  remove.onclick=()=>{
+   if(!saving && confirm('حذف موعد '+label.textContent+'؟'))writeExam(e,null);
+  };
+  row.append(label,edit,remove);
+  list.append(row);
+ }
+}
+async function writeExam(old,payload){
+ if(saving)return;
+ saving=true;
+ const status=byId('examStatus');
+ status.textContent='جارٍ الحفظ…';
+ byId('examFields').disabled=true;
+ try{
+  const table=supabaseClient.from('updates');
+  const query=old?(payload?table.update(payload):table.delete()).eq('id',old.id).eq('title',examKey).eq('content',old.date).eq('category',old.subject):table.insert(payload);
+  const {data,error}=await query.select('id');
+  if(error||data?.length!==1)throw Error('تعذّر الحفظ. حدّث الصفحة وتأكد من صلاحيات حساب المشرف.');
+  if(payload||editing?.id===old?.id)stopEditing();
+  status.textContent=payload?'تم حفظ الموعد':'تم حذف الموعد';
+  await render();
+ }catch(err){status.textContent=err.message}
+ finally{saving=false;byId('examFields').disabled=false}
+}
 const demo = location.protocol==='file:';
-if(demo) exams.push({subject:'فيزياء',date:new Date(Date.now()+172800000)});
+if(demo) exams.push({subject:'فيزياء',date:new Date(Date.now()+172800000).toISOString()});
 const byId=id=>document.getElementById(id);
 const icons={
 'فيزياء':['#eee9ff',[0,60,120].map(a=>'<ellipse cx="35" cy="35" rx="31" ry="12" transform="rotate('+a+' 35 35)"/>').join('')+'<circle cx="35" cy="35" r="7" fill="#ffbf30" stroke="none"/>'],
@@ -992,6 +1068,18 @@ const icons={
 'أحياء':['#e1fbd9','<path stroke="#109922" d="M14 4C15 35 56 35 56 66M56 4Q56 19 41 29M14 66Q14 51 29 41M16 12H54M24 21H46M16 58H54M24 49H46"/>'],
 'رياضيات':['#fff1d4','<path d="M35 4V19L14 64M35 19L56 64M20 47Q35 53 50 47"/><circle cx="35" cy="21" r="10" fill="#ffbf28"/><path stroke="#eda820" d="M35 45V55"/>'],
 'إنجليزي':['#ffe7ef','<text x="35" y="47" font-family="Arial" font-size="44" font-weight="bold" text-anchor="middle" stroke="none" fill="currentColor">Aa</text><path stroke="#ffbc25" d="M10 58H60"/>']
+};
+for(const name of Object.keys(icons))byId('examSubject').add(new Option(name,name));
+byId('examForm').onsubmit=event=>{
+ event.preventDefault();
+ const subject=byId('examSubject').value;
+ const date=byId('examDate').value+':00+03:00';
+ const status=byId('examStatus');
+ if(!(Date.parse(date)>Date.now())){status.textContent='اختر موعدًا مستقبليًا بتوقيت الرياض';return}
+ if(exams.some(e=>e.id!==editing?.id&&e.subject===subject&&Date.parse(e.date)===Date.parse(date))){
+  status.textContent='هذا الموعد مسجل بالفعل';return;
+ }
+ writeExam(editing,{category:subject,title:examKey,content:date,image_url:'[]',published:true});
 };
 function picture(name){
  const [bg,art]=icons[name]||icons['فيزياء'];
@@ -1015,14 +1103,19 @@ function openSubject(name){
 const upcoming=()=>exams.filter(e=>new Date(e.date)>new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date));
 function countdown(){
  const e=upcoming()[0];
+ const minutes=e?Math.ceil((Date.parse(e.date)-Date.now())/60000):0;
  const days=e?Math.ceil((new Date(e.date)-Date.now())/86400000):0;
  byId('exam').textContent=e?'اختبار '+e.subject:'جدول الاختبارات';
- byId('remaining').textContent=!e?'لا مواعيد حالياً':days===1?'خلال يوم':days===2?'باقي يومين':'باقي '+days+(days<=10?' أيام':' يومًا');
+ byId('remaining').textContent=!e?'لا مواعيد حالياً':days===1?'باقي '+Math.floor(minutes/60)+' س و '+minutes%60+' د':days===2?'باقي يومين':'باقي '+days+(days<=10?' أيام':' يومًا');
 }
 countdown();
-setInterval(countdown,60000);
+setInterval(()=>{
+ countdown();
+ if(byId('popup').open&&byId('popup').dataset.mode==='schedule')panel(true);
+},60000);
 let posts=[];
 function panel(schedule){
+ byId('popup').dataset.mode=schedule?'schedule':'posts';
  const box=byId('rows');
  byId('heading').textContent=schedule?'جدول الاختبارات':'آخر التنبيهات';
  box.replaceChildren();
@@ -1030,7 +1123,7 @@ function panel(schedule){
  if(!list.length)box.textContent=schedule?'لا توجد اختبارات قادمة':'لا توجد تنبيهات حالياً';
  for(const item of list){
  const row=document.createElement('button');
- row.textContent=schedule?item.subject+' • '+new Date(item.date).toLocaleString('ar-EG',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'}):item.category+' • '+item.title;
+ row.textContent=schedule?item.subject+' • '+examTime(item.date):item.category+' • '+item.title;
  row.onclick=()=>{byId('popup').close();openSubject(item.subject||item.category)};
  box.append(row);
  }
@@ -1040,12 +1133,19 @@ function panel(schedule){
  mode.onclick=toggleDarkMode;
  box.append(mode);
  }
- byId('popup').showModal();
+ if(!byId('popup').open)byId('popup').showModal();
 }
 const example=[{category:'أحياء',title:'الاختبار النهائي',content:'أ. بندر العتيبي\nمن صفحة ٢٤ إلى ٤٦',created_at:new Date()}];
 async function render(){
  const {data,error}=demo?{data:example}:await supabaseClient.from('updates').select('*').eq('published',true).order('created_at',{ascending:false});
- posts=data||[];
+ if(error){updates.textContent='تعذر تحميل التحديدات والجدول';byId('examStatus').textContent='تعذر تحديث الجدول';return}
+ posts=data.filter(p=>!isExam(p));
+ if(!demo){
+  exams=data.filter(p=>isExam(p)&&Number.isFinite(Date.parse(p.content))).map(p=>({id:p.id,subject:p.category,date:p.content})).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  drawSchedule();
+  countdown();
+  if(byId('popup').open)panel(byId('popup').dataset.mode==='schedule');
+ }
  updates.textContent=error?'تعذر تحميل التحديدات':posts.length?'':'لا توجد تحديدات حالياً';
  for(const tile of document.querySelectorAll('.tile')){
  tile.classList.toggle('fresh',posts.some(p=>p.category===tile.dataset.name && Date.now()-Date.parse(p.created_at)<604800000));
@@ -1273,7 +1373,7 @@ async function renderManage(){
     return;
   }
 
-  manage.innerHTML = (data || []).map(p => {
+  manage.innerHTML = (data || []).filter(p=>!isExam(p)).map(p => {
     let images = [];
 
     if(p.image_url){
