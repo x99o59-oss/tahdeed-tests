@@ -728,7 +728,7 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 
 <textarea id="details" placeholder="تفاصيل التحديث"></textarea>
 
-<input type="file" id="imageFile" accept="image/*" multiple onchange="checkImageLimit(this)">
+<input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple onchange="checkImageLimit(this)">
 
 <button id="publishBtn" onclick="addPost()">نشر التحديث</button>
 <div id="uploadStatus" style="display:none;margin-top:12px">
@@ -761,15 +761,92 @@ const supabaseClient = location.protocol==='file:' ? null : window.supabase?.cre
   SUPABASE_URL,
   SUPABASE_KEY
 );
-let uploadProgress = 0;
+// إدارة واجهة المشرف؛ تبقى سياسات RLS على الخادم مصدر الصلاحيات.
+let adminId = null;
+let adminEpoch = 0;
+let signingOut = false;
+const isAdmin = user => user?.app_metadata?.role === 'admin';
+function clearAdmin(){
+  adminId = null;
+  adminEpoch++;
+  byId('manage').replaceChildren();
+  byId('totalVisits').textContent = '--';
+  byId('todayVisits').textContent = '--';
+  for(const id of ['email','password','title','details','imageFile']) byId(id).value = '';
+  byId('uploadStatus').style.display = 'none';
+  byId('uploadBar').value = 0;
+  byId('uploadText').textContent = '';
+  const viewer=byId('imageViewer');
+  if(viewer){ viewer.style.display='none'; byId('viewerImage').removeAttribute('src'); viewerImages=[]; }
+  if(!adminPage.classList.contains('hidden')) home();
+}
+async function requireAdmin(){
+  if(!supabaseClient || !adminId || signingOut) throw new Error('يجب تسجيل دخول المشرف');
+  const id = adminId;
+  const {data,error} = await supabaseClient.auth.getSession();
+  if(error) throw error;
+  if(signingOut) throw new Error('جاري تسجيل الخروج');
+  if(!isAdmin(data.session?.user) || data.session.user.id !== id || adminId !== id){
+    if(adminId===id) clearAdmin();
+    throw new Error('انتهت جلسة المشرف. سجل الدخول مجدداً');
+  }
+  return data.session;
+}
+async function openAdmin(user){
+  if(!isAdmin(user)) throw new Error('الحساب غير مصرح له بإدارة الموقع');
+  adminId = user.id;
+  adminEpoch++;
+  homePage.classList.add('hidden');
+  loginPage.classList.add('hidden');
+  adminPage.classList.remove('hidden');
+  await Promise.all([render(),renderManage(),loadVisitStats()]);
+}
+function reportError(message,error){
+  console.error(message,error);
+  alert(message);
+}
+// تدعم الروابط القديمة المفردة وقوائم JSON، وترفض البروتوكولات غير الآمنة.
+function safeImageUrl(value){
+  if(typeof value !== 'string') return null;
+  try{
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  }catch{ return null; }
+}
+function postImages(value){
+  let images = value;
+  if(typeof value === 'string'){
+    try{ images = JSON.parse(value); }catch{ images = value; }
+  }
+  return (Array.isArray(images) ? images : [images]).map(safeImageUrl).filter(Boolean);
+}
+const MAX_IMAGE_SIZE = 25 * 1024 * 1024;
+const IMAGE_TYPES = new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif']);
+function imageSelectionError(files){
+  if(files.length > 100) return 'الحد الأقصى هو 100 صورة للمنشور الواحد';
+  for(const file of files){
+    if(!IMAGE_TYPES.has(file.type)) return 'نوع الصورة غير مدعوم: ' + file.name + ' (JPEG, PNG, WebP, GIF, AVIF)';
+    if(!file.size || file.size > MAX_IMAGE_SIZE) return 'حجم الصورة يجب أن يكون أكبر من صفر ولا يتجاوز 25 ميجابايت: ' + file.name;
+  }
+  return null;
+}
+async function validateImage(file){
+  const b = new Uint8Array(await file.slice(0,64).arrayBuffer());
+  const tag = (start,end) => String.fromCharCode(...b.slice(start,end));
+  const valid = {
+    'image/jpeg': b[0]===255 && b[1]===216 && b[2]===255,
+    'image/png': b[0]===137 && tag(1,4)==='PNG' && b[4]===13 && b[5]===10 && b[6]===26 && b[7]===10,
+    'image/gif': ['GIF87a','GIF89a'].includes(tag(0,6)),
+    'image/webp': tag(0,4)==='RIFF' && tag(8,12)==='WEBP',
+    'image/avif': tag(4,8)==='ftyp' && ['avif','avis'].includes(tag(8,12))
+  };
+  if(!valid[file.type]) throw new Error('محتوى الصورة لا يتوافق مع نوعها: ' + file.name);
+}
+
 
 async function uploadImageWithProgress(file, fileName, onProgress){
-  const { data: sessionData, error: sessionError } =
-    await supabaseClient.auth.getSession();
-
-  if(sessionError) throw sessionError;
-
-  const token = sessionData.session?.access_token;
+  const session = await requireAdmin();
+  const token = session.access_token;
 
   if(!token) throw new Error('يجب تسجيل دخول المشرف');
 
@@ -833,10 +910,24 @@ function home(){
   if(demo||supabaseClient)render();
 }
 
-function showLogin(){
+async function showLogin(){
   homePage.classList.add('hidden');
   adminPage.classList.add('hidden');
   loginPage.classList.remove('hidden');
+  if(!supabaseClient || signingOut) return;
+  const button=byId('signIn');
+  if(button.disabled) return;
+  button.disabled=true;
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error || !isAdmin(data.session?.user)) return;
+    // Validate the restored user with Auth, rather than trusting local storage.
+    const verified=await supabaseClient.auth.getUser();
+    if(!verified.error && isAdmin(verified.data.user) && !loginPage.classList.contains('hidden')){
+      await openAdmin(verified.data.user);
+    }
+  }catch(error){ console.error('تعذر استعادة الجلسة',error); }
+  finally{button.disabled=false;}
 }
 
 
@@ -855,6 +946,7 @@ async function showSubject(subject,postId){
   subjectUpdates.innerHTML = '<p>جاري تحميل المنشورات...</p>';
 
   if(!demo&&!supabaseClient){subjectUpdates.textContent='تعذر الاتصال بالخدمة';return}
+  try{
   const { data, error } = demo?{data:example.filter(p=>p.category===subject)}:await supabaseClient
     .from('updates').select('*').eq('published',true).eq('category',subject)
     .order('created_at', { ascending: false });
@@ -872,16 +964,7 @@ async function showSubject(subject,postId){
   const selected=postId==null?-1:visible.findIndex(p=>p.id===postId);
   if(selected>0)visible.unshift(...visible.splice(selected,1));
   subjectUpdates.innerHTML = visible.map((p, i) => {
-    let images = [];
-
-    if(p.image_url){
-      try {
-        images = JSON.parse(p.image_url);
-        if(!Array.isArray(images)) images = [p.image_url];
-      } catch {
-        images = [p.image_url];
-      }
-    }
+    const images = postImages(p.image_url);
 
     window.subjectGalleries[i] = images;
 
@@ -918,58 +1001,63 @@ async function showSubject(subject,postId){
       </div>
     `;
   }).join('') || '<p>لا توجد منشورات لهذه المادة حالياً</p>';
+  }catch(error){
+    if(request===subjectRequest) subjectUpdates.textContent='تعذر تحميل المنشورات';
+    console.error(error);
+  }
 }
 
 
 
 async function login(){
   if(!supabaseClient)return alert('دخول المشرفين متاح على الموقع المتصل بالخدمة فقط');
-  const emailValue = document.getElementById('email').value.trim();
-  const passwordValue = document.getElementById('password').value;
-
-  const signIn=byId('signIn');
-  if(signIn.disabled)return;
-  signIn.disabled=true;
-  signIn.textContent='جارٍ الدخول…';
+  const button=byId('signIn');
+  if(button.disabled || signingOut)return;
+  button.disabled=true;
+  button.textContent='جارٍ الدخول…';
   try{
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email: emailValue,
-    password: passwordValue
-  });
-
-  if(error){
-    alert('خطأ في تسجيل الدخول: ' + error.message);
-    return;
-  }
-
-  } finally {
-    signIn.disabled=false;
-    signIn.textContent='دخول';
+    const {data,error}=await supabaseClient.auth.signInWithPassword({
+      email: byId('email').value.trim(),
+      password: byId('password').value
+    });
+    if(error) throw error;
+    if(!isAdmin(data.user)){
+      const result=await supabaseClient.auth.signOut();
+      if(result.error) console.error(result.error);
+      clearAdmin();
+      return alert('الحساب غير مصرح له بإدارة الموقع');
+    }
+    if(!loginPage.classList.contains('hidden')) await openAdmin(data.user);
+  }catch(error){
+    reportError('تعذر تسجيل الدخول. تحقق من البيانات والاتصال وحاول مجدداً.',error);
+  }finally{
+    button.disabled=false;
+    button.textContent='دخول';
     byId('password').value='';
   }
-  loginPage.classList.add('hidden');
-  adminPage.classList.remove('hidden');
-
-  await render();
-  await renderManage();
-  await loadVisitStats();
 }
 
 async function logout(){
-
-  await supabaseClient.auth.signOut();
-  home();
+  if(signingOut || !supabaseClient) return;
+  signingOut=true;
+  try{
+    const {error}=await supabaseClient.auth.signOut();
+    if(error) throw error;
+    clearAdmin();
+    if(homePage.classList.contains('hidden')) home();
+  }catch(error){
+    reportError('تعذر تسجيل الخروج. حاول مجدداً قبل ترك الجهاز.',error);
+  }finally{ signingOut=false; }
 }
 
 function checkImageLimit(input){
-  if(input.files.length > 100){
-    alert('الحد الأقصى هو 100 صورة للمنشور الواحد');
-    input.value = '';
-    return;
+  const error=imageSelectionError(Array.from(input.files));
+  if(error){
+    input.value='';
+    byId('uploadText').textContent='';
+    return alert(error);
   }
-
-  document.getElementById('uploadText').textContent =
-    'تم اختيار ' + input.files.length + ' صورة';
+  byId('uploadText').textContent='تم اختيار ' + input.files.length + ' صورة';
 }
 async function addPost(){
  if(byId('title').value.trim()===examKey)return alert('اختر عنواناً آخر');
@@ -981,6 +1069,7 @@ async function addPost(){
   publishBtn.textContent = 'جاري النشر...';
 
   try {
+  await requireAdmin();
   const titleValue = document.getElementById('title').value.trim();
   const detailsValue = document.getElementById('details').value.trim();
   const categoryValue = document.getElementById('category').value;
@@ -988,10 +1077,9 @@ async function addPost(){
   document.getElementById('imageFile').files
 );
 
-if(files.length > 100){
-  alert('لا يمكن رفع أكثر من 100 صورة في المنشور الواحد');
-  return;
-}
+const selectionError=imageSelectionError(files);
+if(selectionError){ alert(selectionError); return; }
+for(const file of files) await validateImage(file);
   if(!titleValue || !detailsValue){
     alert('أكمل البيانات');
     return;
@@ -1048,6 +1136,7 @@ if(files.length){
 
   
 
+  await requireAdmin();
   const { error } = await supabaseClient
     .from('updates')
     .insert({
@@ -1059,8 +1148,7 @@ if(files.length){
     });
 
   if(error){
-    alert('تعذرت إضافة التحديث: ' + error.message);
-    return;
+    throw error;
   }
 
   document.getElementById('title').value = '';
@@ -1074,7 +1162,8 @@ if(files.length){
 
   } catch(err) {
     console.error(err);
-    alert('حدث خطأ أثناء النشر: ' + err.message);
+    byId('uploadText').textContent = 'تعذر إكمال النشر. تحقق من الاتصال والملفات.';
+    alert('حدث خطأ أثناء النشر: ' + (err?.message || 'حاول مجدداً'));
   } finally {
     publishBtn.disabled = false;
     publishBtn.textContent = 'نشر التحديث';
@@ -1149,10 +1238,14 @@ function showNotifications(){
  }
 }
 const example=[{category:'أحياء',title:'الاختبار النهائي',content:'أ. بندر العتيبي\nمن صفحة ٢٤ إلى ٤٦',created_at:new Date()}];
+let renderRequest=0;
 async function render(){
+ const request=++renderRequest;
+ try{
  const {data,error}=demo?{data:example}:await supabaseClient.from('updates').select('*').eq('published',true).order('created_at',{ascending:false});
+ if(request!==renderRequest)return;
  if(error){updates.textContent='تعذر تحميل التحديدات';return}
- posts=data.filter(p=>!isExam(p));
+ posts=(data||[]).filter(p=>!isExam(p));
  updateCount();
  if(byId('popup').open)showNotifications();
  updates.textContent=posts.length?'':'لا توجد تحديدات حالياً';
@@ -1167,6 +1260,10 @@ async function render(){
  updates.append(card);
  }
  refreshTimes();
+ }catch(error){
+   if(request===renderRequest) updates.textContent='تعذر تحميل التحديدات';
+   console.error(error);
+ }
 }
 function refreshTimes(){
  const format=new Intl.RelativeTimeFormat('ar',{numeric:'auto'});
@@ -1296,7 +1393,9 @@ let viewerStartX = 0;
 let viewerStartY = 0;
 
 function openImage(url, images = [url]){
-  viewerImages = images;
+  url=safeImageUrl(url);
+  if(!url) return;
+  viewerImages = postImages(images);
 viewerIndex = viewerImages.indexOf(url);
 
 if(viewerIndex === -1){
@@ -1397,29 +1496,24 @@ function closeImage(){
 <script>
 async function renderManage(){
   const manage = document.getElementById('manage');
-
+  const epoch=adminEpoch;
+  try{
+  await requireAdmin();
   const { data, error } = await supabaseClient
     .from('updates')
     .select('*')
     .order('created_at', { ascending: false });
 
+  if(epoch!==adminEpoch || !adminId) return;
   if(error){
     manage.innerHTML = '<p>تعذر تحميل المنشورات</p>';
     console.error(error);
     return;
   }
 
-  manage.innerHTML = (data || []).filter(p=>!isExam(p)).map(p => {
-    let images = [];
-
-    if(p.image_url){
-      try {
-        images = JSON.parse(p.image_url);
-        if(!Array.isArray(images)) images = [p.image_url];
-      } catch {
-        images = [p.image_url];
-      }
-    }
+  const managedPosts=(data || []).filter(p=>!isExam(p));
+  manage.innerHTML = managedPosts.map((p,index) => {
+    const images = postImages(p.image_url);
 
     return `
       <div class="card manage-card">
@@ -1445,15 +1539,15 @@ async function renderManage(){
 
        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
 
-  <button class="secondary" onclick="editPost('${p.id}')">
+  <button class="secondary" data-action="edit" data-index="${index}">
     ✏️ تعديل المنشور
   </button>
 
-  <button onclick="togglePost('${p.id}', ${p.published})">
+  <button data-action="toggle" data-index="${index}">
     ${p.published ? '🙈 إخفاء المنشور' : '👁️ إظهار المنشور'}
   </button>
 
-  <button class="danger" onclick="deletePost('${p.id}')">
+  <button class="danger" data-action="delete" data-index="${index}">
     🗑️ حذف المنشور
   </button>
 
@@ -1461,9 +1555,32 @@ async function renderManage(){
       </div>
     `;
   }).join('') || '<p>لا توجد منشورات</p>';
+  for(const button of manage.querySelectorAll('button[data-action]')){
+    const post=managedPosts[Number(button.dataset.index)];
+    button.addEventListener('click',()=>runAdminAction(button,post));
+  }
+  }catch(error){
+    if(epoch===adminEpoch && adminId) manage.textContent='تعذر تحميل المنشورات';
+    console.error(error);
+  }
+}
+let adminActionBusy=false;
+async function runAdminAction(button,post){
+  if(!post || adminActionBusy) return;
+  adminActionBusy=true;
+  button.disabled=true;
+  try{
+    await requireAdmin();
+    const action=button.dataset.action;
+    if(action==='edit') await editPost(post.id);
+    if(action==='toggle') await togglePost(post.id,post.published===true);
+    if(action==='delete') await deletePost(post.id);
+  }catch(error){ reportError('تعذر تنفيذ العملية. تحقق من الاتصال والصلاحيات.',error); }
+  finally{adminActionBusy=false;button.disabled=false;}
 }
 
 async function editPost(id){
+  await requireAdmin();
   const { data, error } = await supabaseClient
     .from('updates')
     .select('*')
@@ -1478,8 +1595,8 @@ async function editPost(id){
   const newTitle = prompt('تعديل العنوان:', data.title);
   if(newTitle === null) return;
 
-  if(!newTitle.trim()){
-    alert('العنوان لا يمكن أن يكون فارغاً');
+  if(!newTitle.trim() || newTitle.trim()===examKey){
+    alert('العنوان فارغ أو محجوز للنظام');
     return;
   }
 
@@ -1507,17 +1624,19 @@ async function editPost(id){
     return;
   }
 
-  const { error: updateError } = await supabaseClient
+  await requireAdmin();
+  const { data: changed, error: updateError } = await supabaseClient
     .from('updates')
     .update({
       title: newTitle.trim(),
       content: newContent.trim(),
       category: newCategory.trim()
     })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id').maybeSingle();
 
-  if(updateError){
-    alert('تعذر تعديل المنشور: ' + updateError.message);
+  if(updateError || !changed){
+    alert('تعذر تعديل المنشور: ' + (updateError?.message || 'المنشور غير موجود أو غير مصرح به'));
     return;
   }
 
@@ -1527,6 +1646,7 @@ async function editPost(id){
   alert('تم تعديل المنشور بنجاح');
 }
 async function togglePost(id, currentStatus){
+  await requireAdmin();
 
   const action = currentStatus ? 'إخفاء' : 'إظهار';
 
@@ -1534,13 +1654,15 @@ async function togglePost(id, currentStatus){
     return;
   }
 
-  const { error } = await supabaseClient
+  await requireAdmin();
+  const {data: changed,error} = await supabaseClient
     .from('updates')
     .update({ published: !currentStatus })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id').maybeSingle();
 
-  if(error){
-    alert('تعذر تحديث المنشور: ' + error.message);
+  if(error || !changed){
+    alert('تعذر تحديث المنشور: ' + (error?.message || 'المنشور غير موجود أو غير مصرح به'));
     return;
   }
 
@@ -1550,17 +1672,20 @@ async function togglePost(id, currentStatus){
   alert(`تم ${action} المنشور بنجاح`);
 }
 async function deletePost(id){
+  await requireAdmin();
   if(!confirm('هل أنت متأكد من حذف هذا المنشور؟')){
     return;
   }
 
-  const { error } = await supabaseClient
+  await requireAdmin();
+  const {data: changed,error} = await supabaseClient
     .from('updates')
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .select('id').maybeSingle();
 
-  if(error){
-    alert('تعذر حذف المنشور: ' + error.message);
+  if(error || !changed){
+    alert('تعذر حذف المنشور: ' + (error?.message || 'المنشور غير موجود أو غير مصرح به'));
     console.error(error);
     return;
   }
@@ -1582,7 +1707,9 @@ async function trackVisit(){
 }
 
 async function loadVisitStats(){
-
+  const epoch=adminEpoch;
+  try{
+  await requireAdmin();
   const { count: total, error: totalError } =
     await supabaseClient
       .from('site_visits')
@@ -1601,6 +1728,7 @@ async function loadVisitStats(){
       .select('*', { count: 'exact', head: true })
       .gte('visited_at', startOfDay);
 
+  if(epoch!==adminEpoch || !adminId) return;
   if(totalError || todayError){
     console.error('تعذر تحميل الإحصائيات');
     return;
@@ -1608,11 +1736,20 @@ async function loadVisitStats(){
 
   document.getElementById('totalVisits').textContent = total ?? 0;
   document.getElementById('todayVisits').textContent = today ?? 0;
+  }catch(error){ console.error('تعذر تحميل الإحصائيات',error); }
 }
 if(demo || supabaseClient) render();
 else updates.textContent='تعذر الاتصال بخدمة التحديدات. أعد تحميل الصفحة.';
 if(supabaseClient){
-trackVisit();
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT' || (adminId && (!isAdmin(session?.user) || session.user.id!==adminId))){
+    // Defer work that may call Supabase outside the Auth callback.
+    const epoch=++adminEpoch;
+    adminId=null;
+    setTimeout(()=>{if(adminEpoch===epoch) clearAdmin();},0);
+  }
+});
+trackVisit().catch(error=>console.error('تعذر تسجيل الزيارة',error));
 let updatesChannel = supabaseClient
   .channel('updates-live')
   .on(
