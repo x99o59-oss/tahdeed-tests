@@ -628,12 +628,20 @@ body:has(#adminPage:not(.hidden)) .staff{display:none!important}
 #bar .nav{display:none}
 #bar .active,#bar .staff{display:flex;font-size:clamp(12px,3vw,15px);padding:0 4.5%;min-height:40px}
 #bar #darkModeBtn{width:40px;min-height:40px}
-#homePage{margin:clamp(28px,11.6vw,50px) auto}
-#intro{padding:clamp(32px,12vw,55px) 8px clamp(30px,9.5vw,48px)}
-#intro h1{font-size:clamp(24px,7.5vw,36px)}
-#intro h1 span{margin-top:clamp(14px,5vw,25px)}
-#intro p{font-size:clamp(12px,3.55vw,18px);margin:8vw 0;line-height:1.6}
-#homePage h2{font-size:clamp(22px,6.3vw,29px);margin:9vw 0 11vw}
+#homePage{margin:18px auto}
+#intro{padding:clamp(16px,3svh,26px) 10px;border-radius:24px}
+#intro h1{font-size:clamp(22px,6.3vw,30px);line-height:1.35}
+#intro h1 span{margin-top:4px}
+#intro p{font-size:clamp(12px,3.55vw,18px);margin:12px 0;line-height:1.6}
+#intro:after{height:4px}
+#homePage h2{font-size:clamp(22px,6.3vw,29px);margin:20px 0 15px}
+@media(max-height:720px){
+ #intro h1{font-size:clamp(18px,5.3vw,24px)}
+ #intro h1 span{display:inline}
+ #intro h1 span:before{content:' '}
+ #homePage #tiles button.tile{min-height:clamp(74px,13svh,94px)}
+ #homePage h2{margin:14px 0 10px}
+}
 #homePage #tiles{gap:3vw}
 #tiles button.tile{font-size:clamp(14px,4.1vw,21px);min-height:clamp(88px,27.5vw,130px);border-radius:5vw}
 #tiles button.tile:last-child{width:calc(50% - 1.5vw)}
