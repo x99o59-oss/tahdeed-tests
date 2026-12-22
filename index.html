@@ -747,11 +747,19 @@ body.dark-mode #loginPage input,body.dark-mode #adminPage input,body.dark-mode #
  .tile .symbol{width:37px;font-size:20px}
 }
 .staging-diagnostic{background:#fff3f1;border:1px solid #d9a5a0;border-radius:12px;color:#6b2823;line-height:1.8;padding:14px 16px;text-align:right}
+</style><style>
+:focus-visible{outline:3px solid #b18727;outline-offset:3px}
+body.dark-mode :focus-visible{outline-color:#ffd15c}
+img[role="button"]:focus-visible{border-radius:10px}
+@media(prefers-reduced-motion:reduce){
+ html:focus-within{scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style></head><body>
 <header id="bar">
 <button class="brand" onclick="home()">تحديد للاختبارات</button>
 <button class="active" onclick="home()">الرئيسية</button>
-<button id="darkModeBtn" aria-label="تبديل المظهر" onclick="toggleDarkMode()">🌙</button>
+<button id="darkModeBtn" aria-label="تبديل المظهر" aria-pressed="false" onclick="toggleDarkMode()">🌙</button>
 <button class="staff" onclick="showLogin();window.scrollTo(0,0)">دخول المشرفين</button>
 <button id="bell" aria-label="التنبيهات" onclick="showNotifications()"><span id="unread" aria-live="polite"></span><svg viewBox="0 0 30 32" fill="none" stroke="white" stroke-width="2.5"><path d="M13 5a2 2 0 1 1 4 0M3 25Q6 22 6 15C6 1 24 1 24 15Q24 22 27 25ZM12 28Q15 33 18 28"/></svg></button>
 </header>
@@ -761,7 +769,7 @@ body.dark-mode #loginPage input,body.dark-mode #adminPage input,body.dark-mode #
 <h1>مرحباً بك في<span>تحديد للاختبارات</span></h1>
 <p>منصة تحديد للاختبارات لمساعدتك في الاستعداد والتميز</p>
 <div class="hero-motifs" aria-hidden="true"><span>📚</span><span>⚡</span><span>✦</span></div>
-<button type="button" class="hero-cta" onclick="document.getElementById('tiles').scrollIntoView({behavior:'smooth',block:'center'})">تصفح المواد والاختبارات</button>
+<button type="button" class="hero-cta" onclick="document.getElementById('tiles').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})">تصفح المواد والاختبارات</button>
 </section>
 <h2>المواد الدراسية</h2><div id="tiles"></div>
 <h2>أحدث التحديدات</h2><div id="updates" aria-live="polite">جارٍ التحميل…</div>
@@ -1098,7 +1106,7 @@ async function showSubject(subject,postId){
         ${images.length ? `
           <div style="margin-top:15px;text-align:center">
             <img
-              alt="صورة التحديد" loading="lazy" tabindex="0" role="button" onkeydown="if(event.key==='Enter')this.click()"
+              alt="صورة التحديد" loading="lazy" decoding="async" tabindex="0" role="button" aria-label="تكبير صورة التحديد" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"
               id="subjectSlideImage${i}"
               data-index="0"
               src="${escapeText(images[0])}"
@@ -1382,7 +1390,7 @@ let renderRequest=0;
 async function render(){
  const request=++renderRequest;
  try{
- const {data,error}=demo?{data:example}:await supabaseClient.from('updates').select('*').eq('published',true).order('created_at',{ascending:false});
+ const {data,error}=demo?{data:example}:await supabaseClient.from('updates').select('id,category,title,content,created_at').eq('published',true).order('created_at',{ascending:false});
  if(request!==renderRequest)return;
  if(error){showStagingConnectionError(updates,error);return}
  updates.classList.remove('staging-diagnostic');
@@ -1670,7 +1678,9 @@ async function renderManage(){
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:10px;margin-top:15px">
             ${images.map(url => `
               <img src="${escapeText(url)}"
-                alt="صورة المنشور"
+                alt="صورة المنشور" loading="lazy" decoding="async" tabindex="0" role="button"
+                aria-label="تكبير صورة المنشور"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"
                 onclick="handleGalleryImageClick(event,this)"
                 style="width:100%;height:90px;object-fit:cover;border-radius:12px;cursor:pointer">
             `).join('')}
@@ -1924,14 +1934,16 @@ function toggleDarkMode(){
 
   try{localStorage.setItem('darkMode', isDark)}catch{}
 
-  document.getElementById('darkModeBtn').textContent =
-    isDark ? '☀️' : '🌙';
+  const modeButton=document.getElementById('darkModeBtn');
+  modeButton.textContent=isDark?'☀️':'🌙';
+  modeButton.setAttribute('aria-pressed',String(isDark));
 }
 
 // استعادة الوضع المحفوظ
 if((()=>{try{return localStorage.getItem('darkMode')==='true'}catch{return false}})()){
   document.body.classList.add('dark-mode');
   document.getElementById('darkModeBtn').textContent = '☀️';
+  document.getElementById('darkModeBtn').setAttribute('aria-pressed','true');
 }
 </script>
 </body>
