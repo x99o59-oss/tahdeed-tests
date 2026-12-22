@@ -589,24 +589,79 @@ body:has(#imageViewer[style*="display: flex"]){overflow:hidden}
 #darkModeBtn:after{width:20px;height:20px;box-shadow:-6px 5px white}
 .dark-mode #darkModeBtn:after{box-shadow:none}
 }
+</style><style>body{background:#f6f8fc;--ink:#131f39;--gold:#f1c875}
+#bar,#homePage,footer{width:94%;max-width:1140px}
+#bar{margin:18px auto 0;background:#101d3b;border-radius:23px;padding:17px 24px;box-shadow:0 12px 30px #10244a0d;justify-content:flex-start;gap:14px}
+#bar .brand{color:var(--gold);font-size:25px;font-weight:700}
+#bar .active,#bar .staff,#bar #darkModeBtn{border-radius:50px;border:1px solid var(--gold);font-size:14px;padding:0 20px;min-height:44px}
+#bar .active,#bar #darkModeBtn{background:var(--gold);color:#101d3b}
+#bar #darkModeBtn{display:flex;padding:0;width:44px;font-size:21px}
+#bar #darkModeBtn:after{display:none}
+body:has(#adminPage:not(.hidden)) .staff{display:none!important}
+#homePage{margin:36px auto}
+#intro{text-align:center;color:white;border-radius:34px;background:linear-gradient(125deg,#101d3b,#273d64);box-shadow:0 14px 32px #14244212;padding:38px 12px}
+#intro h1{color:white;font-size:37px;margin:0;line-height:1.5}
+#intro h1 span{display:block;color:var(--gold);margin-top:10px}
+#intro p{font-size:18px;color:#f4f7ff;margin:24px 0 30px}
+#intro:after{content:'';display:block;background:var(--gold);width:min(44%,180px);height:5px;border-radius:8px;margin:auto}
+#homePage #tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#tiles button.tile{display:grid;grid-template-columns:auto 1fr auto;align-items:center;background:var(--paper);border:1px solid var(--line);box-shadow:0 5px 18px #0a1b390a;min-height:112px;gap:0;padding:0 6%;font-size:21px;border-radius:20px}
+#tiles button.tile:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 8px)}
+.tile:before{content:'❯';direction:ltr;background:#f0f2f7;color:#152343;display:grid;place-items:center;width:35px;height:35px;border-radius:50%;font:16px Arial}
+.tile .symbol{display:grid;place-items:center;width:58px;aspect-ratio:1;border-radius:16px;background:var(--wash);font-size:29px}
+.tile:nth-child(1) .symbol{background:#e7efff}
+.tile:nth-child(2) .symbol{background:#d6f7e9}
+.tile:nth-child(3) .symbol{background:#eee3ff}
+.tile:nth-child(4) .symbol{background:#ffe1e2}
+#homePage #tiles+h2{display:flex;justify-content:space-between;align-items:center}
+#homePage:has(#intro.hidden) #tiles+h2,#homePage:has(#intro.hidden) #next{display:none}
+#next{margin-top:30px;border:1px solid #edce90}
+#bell{padding:8px;display:grid;place-items:center;border-radius:50%;background:var(--gold)}
+#bell svg{width:23px;height:23px;stroke:#101d3b}
+#updates{background:var(--paper);border-radius:18px;padding:0 15px}
+#updates button:last-child{border-bottom:none}
+#homePage h2{margin:34px 0;font-size:26px}
+.dark-mode #homePage{color:#f6f8ff}
+@media(max-width:760px){
+#bar{flex-wrap:wrap;padding:13px 4% 17px;gap:clamp(7px,3vw,15px);border-radius:21px}
+#bar .brand{flex-basis:100%;justify-content:flex-start;min-height:32px;font-size:clamp(21px,5.8vw,27px)}
+#bar .nav{display:none}
+#bar .active,#bar .staff{display:flex;font-size:clamp(12px,3vw,15px);padding:0 4.5%;min-height:40px}
+#bar #darkModeBtn{width:40px;min-height:40px}
+#homePage{margin:clamp(28px,11.6vw,50px) auto}
+#intro{padding:clamp(32px,12vw,55px) 8px clamp(30px,9.5vw,48px)}
+#intro h1{font-size:clamp(24px,7.5vw,36px)}
+#intro h1 span{margin-top:clamp(14px,5vw,25px)}
+#intro p{font-size:clamp(12px,3.55vw,18px);margin:8vw 0;line-height:1.6}
+#homePage h2{font-size:clamp(22px,6.3vw,29px);margin:9vw 0 11vw}
+#homePage #tiles{gap:3vw}
+#tiles button.tile{font-size:clamp(14px,4.1vw,21px);min-height:clamp(88px,27.5vw,130px);border-radius:5vw}
+#tiles button.tile:last-child{width:calc(50% - 1.5vw)}
+.tile:before{width:min(8vw,38px);height:min(8vw,38px);font-size:13px}
+.tile .symbol{width:min(13.6vw,65px);font-size:min(7vw,33px);border-radius:30%}
+#updates{padding:0 9px}
+}
 </style></head><body>
 <header id="bar">
-<button class="brand" onclick="home()"><svg viewBox="0 0 44 36" stroke="#ffbe49" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M22 8Q15 1 2 4V30Q14 27 22 34Q30 27 42 30V4Q29 1 22 8V34"/></svg>تحديد للاختبارات</button>
+<button class="brand" onclick="home()">تحديد للاختبارات</button>
 <button class="active" onclick="home()">الرئيسية</button>
 <button class="nav" onclick="panel(true)">جدول الاختبارات</button>
-<button id="darkModeBtn" aria-label="تبديل المظهر" onclick="toggleDarkMode()"></button>
-<button aria-label="التنبيهات" onclick="panel(false)"><svg viewBox="0 0 30 32" fill="none" stroke="white" stroke-width="2.5"><path d="M13 5a2 2 0 1 1 4 0M3 25Q6 22 6 15C6 1 24 1 24 15Q24 22 27 25ZM12 28Q15 33 18 28"/></svg></button>
+<button id="darkModeBtn" aria-label="تبديل المظهر" onclick="toggleDarkMode()">🌙</button>
+<button class="staff" onclick="showLogin();window.scrollTo(0,0)">دخول المشرفين</button>
 </header>
 <dialog id="popup"><button class="plain" onclick="this.parentNode.close()">إغلاق ×</button><h2 id="heading"></h2><div id="rows"></div></dialog>
 <main id="homePage">
 <section id="intro" class="heroBox">
+<h1>مرحباً بك في<span>تحديد للاختبارات</span></h1>
+<p>منصة تحديد للاختبارات لمساعدتك في الاستعداد والتميز</p>
+</section>
+<h2>المواد الدراسية</h2><div id="tiles"></div>
 <button id="next" onclick="panel(true)">
 <svg viewBox="0 0 40 40" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><rect x="3" y="6" width="34" height="31" rx="4"/><path d="M4 15H36M12 2V10M28 2V10M12 22h.2m8 0h.2m8 0h.2M12 29h.2m8 0h.2m8 0h.2"/></svg>
 <span class="detail"><small id="examLabel">الاختبار القادم</small><span id="exam"></span></span>
 <span id="remaining"></span></button>
-</section>
-<h2>المواد الدراسية</h2><div id="tiles"></div>
-<h2>أحدث التحديدات</h2><div id="updates" aria-live="polite">جارٍ التحميل…</div>
+<h2>أحدث التحديدات<button id="bell" aria-label="التنبيهات" onclick="panel(false)"><svg viewBox="0 0 30 32" fill="none" stroke="white" stroke-width="2.5"><path d="M13 5a2 2 0 1 1 4 0M3 25Q6 22 6 15C6 1 24 1 24 15Q24 22 27 25ZM12 28Q15 33 18 28"/></svg></button>
+</h2><div id="updates" aria-live="polite">جارٍ التحميل…</div>
 <section id="subjectPage" class="hidden">
 
 <button class="secondary" onclick="home()">العودة للرئيسية</button>
@@ -717,7 +772,7 @@ body:has(#imageViewer[style*="display: flex"]){overflow:hidden}
 
 </section>
 
-<footer><button class="plain" onclick="showLogin();window.scrollTo(0,0)"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="10" r="5"/><path d="M6 28V24C6 16 26 16 26 24V28Z"/></svg>دخول المشرفين</button></footer>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -1113,13 +1168,7 @@ async function writeExam(old,payload){
 const demo = location.protocol==='file:';
 if(demo) exams.push({subject:'فيزياء',date:new Date(Date.now()+172800000).toISOString()});
 const byId=id=>document.getElementById(id);
-const icons={
-'فيزياء':['#eee9ff',[0,60,120].map(a=>'<ellipse cx="35" cy="35" rx="31" ry="12" transform="rotate('+a+' 35 35)"/>').join('')+'<circle cx="35" cy="35" r="7" fill="#ffbf30" stroke="none"/>'],
-'كيمياء':['#deefff','<path d="M23 6H47M27 6V29L9 55Q6 64 16 64H54Q64 64 61 55L43 29V6"/><path fill="#ffbf25" stroke="none" d="M26 40H44L56 58H14Z"/><path stroke="white" d="M33 46h1m5 7h1"/>'],
-'أحياء':['#e1fbd9','<path stroke="#109922" d="M14 4C15 35 56 35 56 66M56 4Q56 19 41 29M14 66Q14 51 29 41M16 12H54M24 21H46M16 58H54M24 49H46"/>'],
-'رياضيات':['#fff1d4','<path d="M35 4V19L14 64M35 19L56 64M20 47Q35 53 50 47"/><circle cx="35" cy="21" r="10" fill="#ffbf28"/><path stroke="#eda820" d="M35 45V55"/>'],
-'إنجليزي':['#ffe7ef','<text x="35" y="47" font-family="Arial" font-size="44" font-weight="bold" text-anchor="middle" stroke="none" fill="currentColor">Aa</text><path stroke="#ffbc25" d="M10 58H60"/>']
-};
+const icons={'فيزياء':'⚡','كيمياء':'🧪','أحياء':'🧬','رياضيات':'📐','إنجليزي':'🇬🇧'};
 for(const name of Object.keys(icons))byId('examSubject').add(new Option(name,name));
 byId('examForm').onsubmit=event=>{
  event.preventDefault();
@@ -1132,15 +1181,11 @@ byId('examForm').onsubmit=event=>{
  }
  writeExam(editing,{category:subject,title:examKey,content:date,image_url:'[]',published:true});
 };
-function picture(name){
- const [,art]=icons[name]||icons['فيزياء'];
- return '<span class="pic"><svg aria-hidden="true" viewBox="0 0 70 70" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">'+art+'</svg></span>';
-}
 for(const name of Object.keys(icons)){
  const tile=document.createElement('button');
  tile.className='tile';
  tile.dataset.name=name;
- tile.innerHTML=picture(name)+'<span>'+name+'</span>';
+ tile.innerHTML='<span>'+name+'</span><span aria-hidden="true" class="symbol">'+icons[name]+'</span>';
  tile.onclick=()=>openSubject(name);
  byId('tiles').append(tile);
 }
