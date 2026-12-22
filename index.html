@@ -549,7 +549,30 @@ button.news{font-size:clamp(16px,5vw,22px);padding:18px 4%;gap:14px;border-radiu
 footer{font-size:16px}
 }
 </style>
-</head><body>
+<style>
+#adminPage,#loginPage{width:100%;min-width:0}
+#loginPage h2{margin:0 0 16px}
+#loginPage button{width:100%;margin:12px 0 0}
+#loginPage input{font-size:16px}
+#loginPage:not(.hidden)~footer,#adminPage:not(.hidden)~footer{display:none}
+#subjectUpdates .card{min-width:0;overflow-wrap:anywhere}
+#subjectUpdates p{white-space:pre-wrap}
+#subjectUpdates .chosen{outline:2px solid #efbb44;grid-column:1/-1}
+#subjectUpdates img{cursor:zoom-in!important}
+body:has(#imageViewer[style*="display: flex"]){overflow:hidden}
+#imageViewer button{margin:0;padding:9px 14px;font-size:17px}
+#imageViewer .tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#imageViewer #viewerCounter{margin:0 12px;color:white;direction:ltr}
+#viewerImageArea{width:100%;flex:1;min-height:0;overflow:auto;margin:12px 0;display:flex;direction:ltr;overscroll-behavior:contain}
+#viewerImage{margin:auto;object-fit:contain;flex:none}
+@media(max-width:760px){
+#bar #darkModeBtn{display:flex;min-width:32px}
+#bar{gap:4px;padding-inline:3%}
+#bar .brand{gap:7px}
+#darkModeBtn:after{width:20px;height:20px;box-shadow:-6px 5px white}
+.dark-mode #darkModeBtn:after{box-shadow:none}
+}
+</style></head><body>
 <header id="bar">
 <button class="brand" onclick="home()"><svg viewBox="0 0 70 55" fill="none" stroke="#ffd055" stroke-width="5"><path d="M4 10V45Q23 41 35 51Q46 41 66 45V10M11 12Q24 13 34 29Q46 13 64 3"/></svg>تحديد للاختبارات</button>
 <button class="active" onclick="home()">الرئيسية</button>
@@ -580,20 +603,13 @@ footer{font-size:16px}
 
 <main id="loginPage" class="hidden">
 
-<div class="panel" style="max-width:420px;margin:auto">
-
+<form class="panel" style="max-width:420px;margin:auto" onsubmit="event.preventDefault();login()">
 <h2>دخول المشرفين</h2>
-
-<p>دخول المشرف باستخدام البريد الإلكتروني وكلمة المرور</p>
-
-<input id="email" type="email" placeholder="البريد الإلكتروني للمشرف">
-
-<input id="password" type="password" placeholder="كلمة المرور">
-
-<button onclick="login()">دخول</button>
-
-</div>
-
+<label>البريد الإلكتروني<input id="email" type="email" dir="ltr" autocomplete="username" required></label>
+<label>كلمة المرور<input id="password" type="password" dir="ltr" autocomplete="current-password" required></label>
+<button id="signIn">دخول</button>
+<button type="button" class="secondary" onclick="home()">العودة للرئيسية</button>
+</form>
 </main>
 
 <section id="adminPage" class="admin hidden">
@@ -775,7 +791,9 @@ function showLogin(){
 
 
 
-async function showSubject(subject){
+let subjectRequest=0;
+async function showSubject(subject,postId){
+  const request=++subjectRequest;
   document.querySelector('#intro').classList.add('hidden');
   document.querySelector('#tiles').classList.add('hidden');
   updates.classList.add('hidden');
@@ -791,6 +809,7 @@ async function showSubject(subject){
     .from('updates').select('*').eq('published',true).eq('category',subject)
     .order('created_at', { ascending: false });
 
+  if(request!==subjectRequest)return;
   if(error){
     subjectUpdates.innerHTML = '<p>تعذر تحميل المنشورات</p>';
     console.error(error);
@@ -799,7 +818,10 @@ async function showSubject(subject){
 
   window.subjectGalleries = {};
 
-  subjectUpdates.innerHTML = (data || []).filter(p=>!isExam(p)).map((p, i) => {
+  const visible=(data||[]).filter(p=>!isExam(p));
+  const selected=postId==null?-1:visible.findIndex(p=>p.id===postId);
+  if(selected>0)visible.unshift(...visible.splice(selected,1));
+  subjectUpdates.innerHTML = visible.map((p, i) => {
     let images = [];
 
     if(p.image_url){
@@ -814,13 +836,14 @@ async function showSubject(subject){
     window.subjectGalleries[i] = images;
 
     return `
-      <div class="card">
+      <div class="card${selected>=0&&i===0?" chosen":""}">
         <h3>${escapeText(p.title)}</h3>
         <p>${escapeText(p.content)}</p>
 
         ${images.length ? `
           <div style="margin-top:15px;text-align:center">
             <img
+              alt="صورة التحديد" loading="lazy" tabindex="0" role="button" onkeydown="if(event.key==='Enter')this.click()"
               id="subjectSlideImage${i}"
               data-index="0"
               src="${escapeText(images[0])}"
@@ -854,6 +877,11 @@ async function login(){
   const emailValue = document.getElementById('email').value.trim();
   const passwordValue = document.getElementById('password').value;
 
+  const signIn=byId('signIn');
+  if(signIn.disabled)return;
+  signIn.disabled=true;
+  signIn.textContent='جارٍ الدخول…';
+  try{
   const { error } = await supabaseClient.auth.signInWithPassword({
     email: emailValue,
     password: passwordValue
@@ -864,6 +892,11 @@ async function login(){
     return;
   }
 
+  } finally {
+    signIn.disabled=false;
+    signIn.textContent='دخول';
+    byId('password').value='';
+  }
   loginPage.classList.add('hidden');
   adminPage.classList.remove('hidden');
 
@@ -1093,11 +1126,11 @@ for(const name of Object.keys(icons)){
  tile.onclick=()=>openSubject(name);
  byId('tiles').append(tile);
 }
-function openSubject(name){
+function openSubject(name,postId){
  homePage.classList.remove('hidden');
  loginPage.classList.add('hidden');
  adminPage.classList.add('hidden');
- showSubject(name);
+ showSubject(name,postId);
  window.scrollTo(0,0);
 }
 const upcoming=()=>exams.filter(e=>new Date(e.date)>new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date));
@@ -1124,14 +1157,8 @@ function panel(schedule){
  for(const item of list){
  const row=document.createElement('button');
  row.textContent=schedule?item.subject+' • '+examTime(item.date):item.category+' • '+item.title;
- row.onclick=()=>{byId('popup').close();openSubject(item.subject||item.category)};
+ row.onclick=()=>{byId('popup').close();openSubject(item.subject||item.category,schedule?null:item.id)};
  box.append(row);
- }
- if(!schedule && matchMedia('(max-width:760px)').matches){
- const mode=document.createElement('button');
- mode.textContent='تبديل الوضع الليلي';
- mode.onclick=toggleDarkMode;
- box.append(mode);
  }
  if(!byId('popup').open)byId('popup').showModal();
 }
@@ -1154,7 +1181,7 @@ async function render(){
  const card=document.createElement('button');
  card.className='news';
  card.innerHTML=picture(post.category)+'<span>'+escapeText(post.category)+' <i>•</i> '+escapeText(post.title)+'<small>'+escapeText(post.content)+'</small></span>';
- card.onclick=()=>openSubject(post.category);
+ card.onclick=()=>openSubject(post.category,post.id);
  updates.append(card);
  }
 }
@@ -1264,6 +1291,7 @@ function handleGalleryImageClick(event, img){
 
   openImage(img.src, images);
 }
+let currentZoom = 1;
 let viewerImages = [];
 let viewerIndex = 0;
 let viewerStartX = 0;
@@ -1289,22 +1317,27 @@ if(viewerIndex === -1){
       align-items:center;justify-content:center;padding:15px;
     `;
 
+    viewer.role="dialog";
+    viewer.setAttribute('aria-label','صور التحديد');
     viewer.innerHTML = `
-      <button onclick="closeImage()" style="position:absolute;top:15px;right:15px;font-size:25px;background:#fff;color:#111;border:0;border-radius:8px;padding:5px 15px">✕</button>
-
-      <div style="display:flex;gap:12px;margin-bottom:15px">
-        <button onclick="zoomImage(1.2)" style="font-size:22px;padding:8px 18px">+</button>
-        <button onclick="zoomImage(0.8)" style="font-size:22px;padding:8px 18px">−</button>
-        <button onclick="resetZoom()" style="font-size:16px;padding:8px 14px">إعادة الحجم</button>
+      <div class="tools">
+        <button id="exitImage" onclick="closeImage()">إغلاق ×</button>
+        <button aria-label="تكبير" onclick="zoomImage(1.25)">+</button>
+        <button aria-label="تصغير" onclick="zoomImage(0.8)">−</button>
+        <button onclick="resetZoom()">إعادة الحجم</button>
       </div>
-
-      <div id="viewerImageArea" style="width:100%;height:80%;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:pan-y">
-        <img id="viewerImage" style="max-width:100%;max-height:100%;object-fit:contain;transform:scale(1);transform-origin:center;transition:transform .2s">
-      </div>
-
-      <div id="viewerCounter" style="color:white;margin-top:12px"></div>
-    `;
-
+      <div id="viewerImageArea"><img id="viewerImage" alt="صورة التحديد"></div>
+      <div class="tools">
+        <button id="prevImg" onclick="moveImage(-1)">السابق</button>
+        <span id="viewerCounter" aria-live="polite"></span>
+        <button id="nextImg" onclick="moveImage(1)">التالي</button>
+      </div>`;
+    document.addEventListener('keydown',event=>{
+      if(viewer.style.display==='none')return;
+      if(event.key==='Escape')closeImage();
+      if(event.key==='ArrowLeft')moveImage(1);
+      if(event.key==='ArrowRight')moveImage(-1);
+    });
     document.body.appendChild(viewer);
 
     const area = document.getElementById('viewerImageArea');
@@ -1316,6 +1349,7 @@ if(viewerIndex === -1){
     }, {passive:true});
 
     area.addEventListener('touchend', function(e){
+      if(currentZoom>1)return;
       const touch = e.changedTouches[0];
       const dx = viewerStartX - touch.clientX;
       const dy = viewerStartY - touch.clientY;
@@ -1330,9 +1364,16 @@ if(viewerIndex === -1){
   showViewerImage();
   resetZoom();
   viewer.style.display = 'flex';
+  byId('exitImage').focus();
 }
 
+function moveImage(step){
+  viewerIndex=(viewerIndex+step+viewerImages.length)%viewerImages.length;
+  showViewerImage();
+}
 function showViewerImage(){
+  resetZoom();
+  byId('prevImg').hidden=byId('nextImg').hidden=viewerImages.length<2;
   document.getElementById('viewerImage').src = viewerImages[viewerIndex];
   document.getElementById('viewerCounter').textContent =
     (viewerIndex + 1) + ' / ' + viewerImages.length;
@@ -1340,16 +1381,13 @@ function showViewerImage(){
 
 function zoomImage(amount){
   currentZoom = Math.min(4, Math.max(0.5, currentZoom * amount));
-  document.getElementById('viewerImage').style.transform =
-    `scale(${currentZoom})`;
+  const area=byId('viewerImageArea'),img=byId('viewerImage');
+  img.style.width=img.style.height=currentZoom*100+'%';
+  area.scrollTo((area.scrollWidth-area.clientWidth)/2,(area.scrollHeight-area.clientHeight)/2);
 }
-
 function resetZoom(){
-  currentZoom = 1;
-  const img = document.getElementById('viewerImage');
-  if(img){
-    img.style.transform = 'scale(1)';
-  }
+  currentZoom=1;
+  zoomImage(1);
 }
 
 function closeImage(){
