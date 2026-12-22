@@ -1,6 +1,9 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 // Run with node tests/v21-security.cjs. Uses mock data only; no network calls.
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+assert.ok(html.includes("new URLSearchParams(location.search).get('supabase') === 'staging'"));
+assert.ok(html.includes("url: 'https://famjmkysztovezlnvxkh.supabase.co'"));
+assert.ok(html.includes("All normal visits use production."));
 const ids=new Map();
 function element(id){
  if(ids.has(id))return ids.get(id);
@@ -21,7 +24,7 @@ const client={auth:{getSession:async()=>({data:{session},error:null}),getUser:as
  return {data:single?(matched[0]||null):matched,error:null};
  }).then(resolve,reject)}};return q;
 }};
-const ctx=vm.createContext({console:{error(){}},URL,Uint8Array,Set,Map,Date,Intl,location:{protocol:'https:'},localStorage:{getItem(){return null},setItem(){}},document:{getElementById:element,querySelector:s=>element(s.replace('#','')),createElement:()=>element(Math.random()),addEventListener(){},body:element('body'),hidden:false},window:{supabase:{createClient:()=>client},scrollTo(){},addEventListener(){}},tus:{Upload:class{constructor(f,o){this.o=o}start(){uploads++;this.o.onProgress(1,1);this.o.onSuccess()}}},alert:x=>alerts.push(x),confirm:()=>true,prompt:(m,v)=>m.includes('العنوان')?'edited':v,setInterval(){},setTimeout,clearTimeout});
+const ctx=vm.createContext({console:{error(){}},URL,URLSearchParams,Uint8Array,Set,Map,Date,Intl,location:{protocol:'https:'},localStorage:{getItem(){return null},setItem(){}},document:{getElementById:element,querySelector:s=>element(s.replace('#','')),createElement:()=>element(Math.random()),addEventListener(){},body:element('body'),hidden:false},window:{supabase:{createClient:()=>client},scrollTo(){},addEventListener(){}},tus:{Upload:class{constructor(f,o){this.o=o}start(){uploads++;this.o.onProgress(1,1);this.o.onSuccess()}}},alert:x=>alerts.push(x),confirm:()=>true,prompt:(m,v)=>m.includes('العنوان')?'edited':v,setInterval(){},setTimeout,clearTimeout});
 const run=code=>vm.runInContext(code,ctx);
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){new vm.Script(m[1]);run(m[1])}
 const wait=()=>new Promise(r=>setTimeout(r,10));
