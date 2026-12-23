@@ -951,6 +951,12 @@ body.dark-mode #adminPage>.panel,body.dark-mode #adminPage .admin-grid .panel,bo
 body.dark-mode #tiles button.tile{color:var(--ink)}
 body.dark-mode .section-heading .section-note{color:var(--sub)}
 body.dark-mode #adminPage .admin-kicker{color:#e5c46d}
+.pdf-attachments{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.pdf-attachment{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:8px 12px;border:1px solid #e2dccb;border-radius:12px;background:#fffdf8;color:#172440;font-weight:700;text-decoration:none}
+.pdf-attachment:hover{border-color:#c5a455;box-shadow:0 5px 12px #101d3b12}
+.pdf-badge{display:grid;place-items:center;min-width:34px;height:30px;padding:0 5px;border-radius:8px;background:#f2ead8;color:#775d27;font:700 11px Arial,sans-serif}
+body.dark-mode .pdf-attachment{background:#182744;border-color:#354765;color:#f6f8ff}
+body.dark-mode .pdf-badge{background:#282b35;color:#e5c46d}
 @media(max-width:760px){
  #homePage .home-section{margin-top:29px}
  .section-heading h2{gap:9px}
@@ -1087,9 +1093,9 @@ body.dark-mode #adminPage .admin-kicker{color:#e5c46d}
 <label class="admin-field-label" for="details">تفاصيل التحديث</label>
 <textarea id="details" placeholder="اكتب التفاصيل المهمة للطلاب"></textarea>
 
-<label class="admin-field-label" for="imageFile">صور مرفقة <span class="optional-label">اختياري</span></label>
-<input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple onchange="checkImageLimit(this)" aria-describedby="imageHelp">
-<small id="imageHelp" class="field-help">JPEG أو PNG أو WebP أو GIF أو AVIF، حتى 100 صورة وبحجم 25 ميجابايت للصورة.</small>
+<label class="admin-field-label" for="imageFile">صور أو ملفات PDF <span class="optional-label">اختياري</span></label>
+<input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf,.pdf" multiple onchange="checkImageLimit(this)" aria-describedby="imageHelp">
+<small id="imageHelp" class="field-help">JPEG أو PNG أو WebP أو GIF أو AVIF أو PDF، حتى 100 ملف وبحجم 25 ميجابايت للملف.</small>
 
 <button id="publishBtn" onclick="addPost()">نشر التحديث</button>
 <div id="uploadStatus" role="status" aria-live="polite" style="display:none;margin-top:12px">
@@ -1192,25 +1198,50 @@ function safeImageUrl(value){
     return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
   }catch{ return null; }
 }
-function postImages(value){
-  let images = value;
+function postAttachments(value){
+  let attachments = value;
   if(typeof value === 'string'){
-    try{ images = JSON.parse(value); }catch{ images = value; }
+    try{ attachments = JSON.parse(value); }catch{ attachments = value; }
   }
-  return (Array.isArray(images) ? images : [images]).map(safeImageUrl).filter(Boolean);
+  return (Array.isArray(attachments) ? attachments : [attachments]).map(safeImageUrl).filter(Boolean);
+}
+function isPdfUrl(value){
+  try{ return new URL(value).pathname.toLowerCase().endsWith('.pdf'); }
+  catch{ return false; }
+}
+function postImages(value){ return postAttachments(value).filter(url=>!isPdfUrl(url)); }
+function postPdfs(value){ return postAttachments(value).filter(isPdfUrl); }
+function pdfAttachmentMarkup(value){
+  const pdfs=postPdfs(value);
+  if(!pdfs.length)return '';
+  return '<div class="pdf-attachments">'+pdfs.map((url,index)=>{
+    const label=pdfs.length>1?'فتح ملف PDF '+(index+1):'فتح ملف PDF';
+    return '<a class="pdf-attachment" href="'+escapeText(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+label+'"><span class="pdf-badge" aria-hidden="true">PDF</span><span>'+label+'</span></a>';
+  }).join('')+'</div>';
 }
 const MAX_IMAGE_SIZE = 25 * 1024 * 1024;
 const IMAGE_TYPES = new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif']);
+function isPdfFile(file){
+  return file.type==='application/pdf' ||
+    ((file.type==='' || file.type==='application/octet-stream') && /[.]pdf$/i.test(file.name));
+}
 function imageSelectionError(files){
-  if(files.length > 100) return 'الحد الأقصى هو 100 صورة للمنشور الواحد';
+  if(files.length > 100) return 'الحد الأقصى هو 100 ملف للمنشور الواحد';
   for(const file of files){
-    if(!IMAGE_TYPES.has(file.type)) return 'نوع الصورة غير مدعوم: ' + file.name + ' (JPEG, PNG, WebP, GIF, AVIF)';
-    if(!file.size || file.size > MAX_IMAGE_SIZE) return 'حجم الصورة يجب أن يكون أكبر من صفر ولا يتجاوز 25 ميجابايت: ' + file.name;
+    if(!IMAGE_TYPES.has(file.type) && !isPdfFile(file))
+      return 'نوع الملف غير مدعوم: ' + file.name + ' (صور أو PDF)';
+    if(!file.size || file.size > MAX_IMAGE_SIZE)
+      return 'حجم الملف يجب أن يكون أكبر من صفر ولا يتجاوز 25 ميجابايت: ' + file.name;
   }
   return null;
 }
 async function validateImage(file){
   const b = new Uint8Array(await file.slice(0,64).arrayBuffer());
+  if(isPdfFile(file)){
+    if(!(b[0]===0x25 && b[1]===0x50 && b[2]===0x44 && b[3]===0x46 && b[4]===0x2d))
+      throw new Error('محتوى ملف PDF لا يتوافق مع نوعه: ' + file.name);
+    return;
+  }
   const tag = (start,end) => String.fromCharCode(...b.slice(start,end));
   const valid = {
     'image/jpeg': b[0]===255 && b[1]===216 && b[2]===255,
@@ -1242,7 +1273,7 @@ async function uploadImageWithProgress(file, fileName, onProgress){
       metadata: {
         bucketName: 'post-images',
         objectName: fileName,
-        contentType: file.type || 'application/octet-stream',
+        contentType: isPdfFile(file) ? 'application/pdf' : (file.type || 'application/octet-stream'),
         cacheControl: '3600'
       },
       onError(error){
@@ -1374,6 +1405,8 @@ async function showSubject(subject,postId){
           </div>
         ` : ''}
 
+        ${pdfAttachmentMarkup(p.image_url)}
+
         <div class="date">
           ${new Date(p.created_at).toLocaleDateString('ar-SA')}
         </div>
@@ -1435,7 +1468,7 @@ function checkImageLimit(input){
     byId('uploadText').textContent='';
     return alert(error);
   }
-  byId('uploadText').textContent='تم اختيار ' + input.files.length + ' صورة';
+  byId('uploadText').textContent='تم اختيار ' + input.files.length + ' ملف';
 }
 async function addPost(){
  if(byId('title').value.trim()===examKey)return alert('اختر عنواناً آخر');
@@ -1463,7 +1496,7 @@ for(const file of files) await validateImage(file);
     return;
   }
 
-  const imageUrls = [];
+  const attachmentUrls = [];
 
   
 const uploadStatus = document.getElementById('uploadStatus');
@@ -1476,7 +1509,7 @@ let uploadedBefore = 0;
 if(files.length){
   uploadStatus.style.display = 'block';
   uploadBar.value = 0;
-  uploadText.textContent = 'جاري رفع الصور... 0%';
+  uploadText.textContent = 'جاري رفع الملفات... 0%';
 }
 
 for(const file of files){
@@ -1494,7 +1527,7 @@ for(const file of files){
 
     uploadBar.value = totalPercent;
     uploadText.textContent =
-      'جاري رفع الصور... ' + totalPercent + '%';
+      'جاري رفع الملفات... ' + totalPercent + '%';
   });
 
   uploadedBefore += file.size;
@@ -1503,12 +1536,12 @@ for(const file of files){
     .from('post-images')
     .getPublicUrl(fileName);
 
-  imageUrls.push(imageData.publicUrl);
+  attachmentUrls.push(imageData.publicUrl);
 }
 
 if(files.length){
   uploadBar.value = 100;
-  uploadText.textContent = 'اكتمل رفع الصور 100%';
+  uploadText.textContent = 'اكتمل رفع الملفات 100%';
 }
 
 
@@ -1522,7 +1555,7 @@ if(files.length){
       content: detailsValue,
       category: categoryValue,
       published: true,
-      image_url: JSON.stringify(imageUrls)
+      image_url: JSON.stringify(attachmentUrls)
     });
 
   if(error){
@@ -1917,6 +1950,7 @@ async function renderManage(){
   const managedPosts=(data || []).filter(p=>!isExam(p));
   manage.innerHTML = managedPosts.map((p,index) => {
     const images = postImages(p.image_url);
+    const pdfMarkup = pdfAttachmentMarkup(p.image_url);
 
     return `
       <div class="card manage-card">
@@ -1940,8 +1974,9 @@ async function renderManage(){
                 style="width:100%;height:90px;object-fit:cover;border-radius:12px;cursor:pointer">
             `).join('')}
           </div>
-        ` : '<p style="color:#999;font-size:13px">لا توجد صور مرفقة</p>'}
+        ` : (pdfMarkup ? '' : '<p style="color:#999;font-size:13px">لا توجد مرفقات</p>')}
 
+        ${pdfMarkup}
        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
 
   <button class="secondary" data-action="edit" data-index="${index}">
