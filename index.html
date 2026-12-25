@@ -512,6 +512,7 @@ body{background:white;--sub:#526074}
 #tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 [data-name]{--tone:#555f75;--wash:#eff1f6}
 [data-name="فيزياء"]{--tone:#5716ac;--wash:#f0e8ff}
+[data-name="الكفايات اللغوية"]{--tone:#087e83;--wash:#e0f5f4}
 [data-name="كيمياء"]{--tone:#084edf;--wash:#dff5ff}
 [data-name="أحياء"]{--tone:#008039;--wash:#e3fbea}
 [data-name="رياضيات"]{--tone:#c94c00;--wash:#fff0e4}
@@ -1086,6 +1087,8 @@ body.dark-mode .pdf-badge{background:#282b35;color:#e5c46d}
 
 <option>إنجليزي</option>
 
+<option>الكفايات اللغوية</option>
+
 <option>عام</option>
 
 </select>
@@ -1609,6 +1612,7 @@ function showStagingConnectionError(target,error){
 }
 const byId=id=>document.getElementById(id);
 const icons={
+ 'الكفايات اللغوية':'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h32v25H23l-9 7v-7H8z"/><path d="M15 16h18M15 23h12"/></svg>',
  'فيزياء':'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="24" cy="24" rx="19" ry="7"/><ellipse cx="24" cy="24" rx="19" ry="7" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="7" transform="rotate(120 24 24)"/><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/></svg>',
  'كيمياء':'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7h12M21 7v13L11 37a3 3 0 0 0 3 4h20a3 3 0 0 0 3-4L27 20V7M17 31h14"/><circle cx="21" cy="35" r="1.4" fill="currentColor" stroke="none"/><circle cx="28" cy="34" r="1.4" fill="currentColor" stroke="none"/></svg>',
  'رياضيات':'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="34" height="34" rx="7"/><path d="M16 17h8m-4-4v8M29 17h5M16 29h8m-4-4v8m8-4h6m-6 6 6-6"/></svg>',
@@ -2049,14 +2053,14 @@ async function editPost(id){
   }
 
   const newCategory = prompt(
-    'اكتب المادة: فيزياء، كيمياء، أحياء، رياضيات، إنجليزي، عام',
+    'اكتب المادة: فيزياء، كيمياء، أحياء، رياضيات، إنجليزي، الكفايات اللغوية، عام',
     data.category
   );
 
   if(newCategory === null) return;
 
   const allowedCategories = [
-    'فيزياء','كيمياء','أحياء','رياضيات','إنجليزي','عام'
+    'فيزياء','كيمياء','أحياء','رياضيات','إنجليزي','الكفايات اللغوية','عام'
   ];
 
   if(!allowedCategories.includes(newCategory.trim())){
